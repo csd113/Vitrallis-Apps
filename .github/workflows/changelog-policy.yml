@@ -18,8 +18,25 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Fetch external Places package source
-        run: git clone https://github.com/csd113/Places.git "$RUNNER_TEMP/places"
+      - name: Fetch pinned external Places package source
+        shell: bash
+        run: |
+          set -euo pipefail
+          places_dir="$RUNNER_TEMP/places"
+          # Published catalog commits need not be reachable from current branch refs.
+          pins="$(jq -r '
+            [.apps[].source | select(.repository == "csd113/Places") | .commit]
+            | unique[]
+            | if type == "string" and test("\\A[0-9a-f]{40}\\z") then .
+              else error("Places source must use a full commit SHA") end
+          ' apps.json)"
+          git init --bare --quiet "$places_dir"
+          if [[ -n "$pins" ]]; then
+            while IFS= read -r pin; do
+              git -C "$places_dir" fetch --no-tags --no-write-fetch-head --depth=1 https://github.com/csd113/Places.git "$pin"
+              test "$(git --no-replace-objects -C "$places_dir" cat-file -t "$pin")" = commit
+            done <<< "$pins"
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
