@@ -128,6 +128,7 @@ rules do not define the installed inventory; committed files outside app-local
 | Check | Scope |
 | --- | --- |
 | [validate (3.11) and validate (3.13)](../.github/workflows/validate.yml) | Global schema/catalog/package checks, tooling tests and compilation; affected app Tk/Xvfb, media and Rust suites |
+| [Rust packaging example](../.github/workflows/validate.yml) | Locked build, strict Clippy and staged Linux launch with exact Rust 1.100.1 |
 | [Changelog policy](../.github/workflows/changelog-policy.yml) | Committed release histories, version increases, preserved notes, and complete publication agreement |
 
 CI runs on pushes and pull requests without path filters. Tooling tests use
@@ -140,12 +141,25 @@ steps described in [publishing](publishing-apps.md) and
 
 ## Experimental Rust build checks
 
-Run `cargo fmt --all --check`, the strict Clippy command below, and
-`cargo test --workspace --all-features` from `examples/hello-rust`. Set
-`CARGO_TARGET_DIR` outside the package for compilation and tests:
+The dependency-free example uses exact Rust 1.100.1 for development and CI.
+Its manifest keeps the example's portable minimum supported Rust version.
+Run these commands from `examples/hello-rust` with `CARGO_TARGET_DIR` and
+`CARGO_BUILD_BUILD_DIR` set to a scratch location outside the package:
 
 ```sh
-cargo clippy --workspace --all-targets --all-features -- -D warnings -D clippy::all -D clippy::pedantic -D clippy::nursery -D clippy::cargo
+rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+cargo +1.100.1 fmt --all --check
+cargo +1.100.1 check --locked --workspace --all-targets --all-features
+cargo +1.100.1 clippy --locked --workspace --all-targets --all-features -- -D warnings -D clippy::all -D clippy::pedantic -D clippy::nursery -D clippy::cargo
+cargo +1.100.1 test --locked --workspace --all-features
+cargo +1.100.1 build --locked --release
+```
+
+On Linux x86-64, the CI command below also builds and launches the example from
+its staged package directory. Run it from the repository root:
+
+```sh
+RUSTUP_TOOLCHAIN=1.100.1 python3 -B tools/scoped_tests.py --base HEAD --app examples/hello-rust --run
 ```
 
 Use `tools/build_rust_app.py` for a fresh staged target package and launch its

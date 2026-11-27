@@ -110,3 +110,35 @@ jobs:
           if [ -d apps ]; then python -m compileall -q apps; fi
       - name: Whitespace checks
         run: git diff --check
+
+  rust-example:
+    name: Rust packaging example
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: "1.100.1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned Rust
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
+        with:
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
+          components: rustfmt, clippy
+          targets: x86_64-unknown-linux-gnu
+      - name: Check compiler versions and locked dependencies
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/vitrallis-rust-example
+          CARGO_BUILD_BUILD_DIR: ${{ runner.temp }}/vitrallis-rust-example
+        run: |
+          rustc_version="$(rustc --version)"
+          cargo_version="$(cargo --version)"
+          printf '%s\n' "$rustc_version" "$cargo_version"
+          [[ "$rustc_version" == "rustc ${RUSTUP_TOOLCHAIN} ("* ]]
+          [[ "$cargo_version" == "cargo ${RUSTUP_TOOLCHAIN} ("* ]]
+          cargo check --locked --manifest-path examples/hello-rust/Cargo.toml --workspace --all-targets --all-features
+      - name: Test and launch the staged Rust example
+        run: python -B tools/scoped_tests.py --base HEAD --app examples/hello-rust --run
