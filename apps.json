@@ -383,21 +383,21 @@
       "id": "io.vitrallis.liminalrust",
       "installable": false,
       "name": "Places",
-      "version": "0.11.2",
+      "version": "0.12.0",
       "runtime": "rust",
       "binaries": {
         "armv7-unknown-linux-gnueabihf": "bin/armv7-unknown-linux-gnueabihf/app"
       },
       "permissions": {
-        "network": false,
+        "network": true,
         "audio": false,
         "storage": true
       },
-      "description": "A native first-person exploration game through an office, empty pool and unfinished interior on PocketCHIP.",
-      "compatibility_notes": "PocketCHIP ARMv7 hard-float Linux, glibc 2.36+, SDL2 2.32+, Mali/Lima OpenGL ES 2.0 and X11. This byte-identical Vitrallis-Apps snapshot supports source validation only. Existing receipts may prevent a publisher change.",
+      "description": "A native exploration game for PocketCHIP. Explore Office After Hours, The House That Shrunk and Closing Time at the Pool, or build and import your own levels.",
+      "compatibility_notes": "Standalone PocketCHIP ARMv7 hard-float Linux with glibc 2.36+, SDL2 2.32+, Mali/Lima OpenGL ES 2.0 and X11. Managed install and update are disabled pending verification; older receipts may pin the prior publisher. See the app README for a standalone migration that preserves AppData.",
       "source": {
         "repository": "csd113/Vitrallis-Apps",
-        "commit": "819c35050b2475338af945e6c008914fec721848",
+        "commit": "cc063b7cb859a5fb15dcd7d48b4563b5fa4dedee",
         "path": "apps/places-pocketchip"
       },
       "files": [
@@ -408,18 +408,18 @@
         },
         {
           "path": "CHANGELOG.md",
-          "size": 159970,
-          "sha256": "a01a3252bff70a4c4aa030b5bff4c0c13291378d5a18095bb78a82480fd57b7b"
+          "size": 161764,
+          "sha256": "02f7fed0bdd95ee13c1f37f4f91a5d94b20158d02c04e7298c72bbbd2aeb708b"
         },
         {
           "path": "Cargo.lock",
-          "size": 12338,
-          "sha256": "63eae1cf4c53cf91031b4b57abc7022886dfe974d5c0700886a423339c71dd80"
+          "size": 13530,
+          "sha256": "c4b7063d7258708dbb0f6f07b96eaf8418575c4cf9a829f87c515d01e7423170"
         },
         {
           "path": "Cargo.toml",
-          "size": 1590,
-          "sha256": "0a0cf338108646599b92b76ac952633e64046691a8b487eb310304311ad234f5"
+          "size": 2958,
+          "sha256": "1697078ae6156cc93c758a4f0f64db60979dd167366c25cf0286391297d0ce8b"
         },
         {
           "path": "LICENSE",
@@ -428,23 +428,28 @@
         },
         {
           "path": "README.md",
-          "size": 2643,
-          "sha256": "a78da0bc7babcdb534601f19a57708f24b9746339d7b95698856b03e3fcdc994"
+          "size": 8112,
+          "sha256": "350b0dc690befcc405dddeac27be071b90dce049a33402df4c8a2571e9a33b33"
+        },
+        {
+          "path": "RUST-STANDARD-LIBRARY-NOTICES.html.gz",
+          "size": 41565,
+          "sha256": "8a0f6accaae83f786b02c75a2ec74f9955fcc622f105f49d06f92799f1d52c02"
         },
         {
           "path": "THIRD_PARTY_LICENSES.txt",
-          "size": 394703,
-          "sha256": "908d836e3753d96ebaf83aef779d5778caf4a41a22a4173f6d4b436aa5d989ff"
+          "size": 433886,
+          "sha256": "4345107913f91370841f4ac9b815b7914c3acac70f8a9e7aef39d706787ad8a0"
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
-          "size": 7430,
-          "sha256": "76254994d982bf732dbaa9a3b9f6df0cd0096d02b58175e11b540d66e62fb9ac"
+          "size": 4406,
+          "sha256": "8df377f4bc21045aae85562398ac42889f387dd9910eeeffcd4a286ca69de2a6"
         },
         {
           "path": "app.toml",
-          "size": 249,
-          "sha256": "b72fb66373752c9cf2441b4754a4891928031974c0a9608c9388e19e4f99b432"
+          "size": 248,
+          "sha256": "615320c26badd2cb60d1a5ede35c9a9c3760a6ca2d223d31e6af03356873d1f6"
         },
         {
           "path": "assets/README.md",
@@ -923,13 +928,28 @@
         },
         {
           "path": "assets/levels/README.md",
-          "size": 4663,
-          "sha256": "b9760a4eb4327b775e82101b270e979d47d75baca839987b1eeab1f7b6e9fcf8"
+          "size": 4611,
+          "sha256": "e10c490e03cebd1f517c99b8e079810c136f08e9361c27982ee614a2f3575fbf"
+        },
+        {
+          "path": "assets/levels/home_wrong_scale.json",
+          "size": 11587,
+          "sha256": "05f9faa6a277798aaf5b0fc5658dfe7a0754902de7db68e8b243ba126aeaf250"
+        },
+        {
+          "path": "assets/levels/office_after_hours.json",
+          "size": 18024,
+          "sha256": "1096ed88847062e82a63f4a702b1cffbe3d256f00ba4d02a8302b23887173ac1"
         },
         {
           "path": "assets/levels/places_demo.json",
           "size": 53005,
           "sha256": "9ec0e2c6004f29cd46057bc2e6978e24a9ec9b98b62656ed3a34ea06b5855b9f"
+        },
+        {
+          "path": "assets/levels/pool_closing_time.json",
+          "size": 6496,
+          "sha256": "b5d7319e45c74707cf78a782a11987e90696c0bfd26367123856e127d8dd9cb5"
         },
         {
           "path": "assets/prop_proxies.json",
@@ -938,8 +958,13 @@
         },
         {
           "path": "bin/armv7-unknown-linux-gnueabihf/app",
-          "size": 2071872,
-          "sha256": "39c7431b4775c84d2c8f5ccab03fcedbace11c54c0bf9532a01029428fd986a6"
+          "size": 2069724,
+          "sha256": "1dd546d07eadebb72fb6bcf710bce4815263e08c4e6d6e590d5b2b45c9c41bc8"
+        },
+        {
+          "path": "build.rs",
+          "size": 1594,
+          "sha256": "33a7c1392849b9353cdde5541357eefcf9a251ad00afea3f1ef8b02a70084657"
         },
         {
           "path": "clippy.toml",
@@ -955,6 +980,11 @@
           "path": "levels/README.md",
           "size": 644,
           "sha256": "dadb1e54d2157c53a0df7e302ad6e8346b63dc0d4125b9961498b012df58b7a3"
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "size": 87,
+          "sha256": "a28f5dcc5cbeb3fe45425efaf10a4bb1a46cd22b50af04328f394b39a3fd1636"
         },
         {
           "path": "src/architecture_audit.rs",
@@ -983,13 +1013,13 @@
         },
         {
           "path": "src/collision.rs",
-          "size": 6835,
-          "sha256": "c508955d89cecb5f01e5f6623d08c3e2f6a516a2e09109557ddf4c257bd77f8c"
+          "size": 10305,
+          "sha256": "d8ca1edcd0636f87e9df667b0944d0fc7b7dfbda4f19ec7fc00dbbd2ebdf8570"
         },
         {
           "path": "src/collision/tests.rs",
-          "size": 17889,
-          "sha256": "7e9cb819accf540159a1af45cc049ded1e908c25c99619ef125cee7897cfa01c"
+          "size": 20256,
+          "sha256": "99ce19a8c4bf49e374395bdc8b36b4bb6d5e0d047a1bcfdad776b990e94ec552"
         },
         {
           "path": "src/display.rs",
@@ -1008,23 +1038,28 @@
         },
         {
           "path": "src/game.rs",
-          "size": 14676,
-          "sha256": "777063448d9cf15d88b5454159d0af2f3b621269e9e2e61da703064f5ff4d967"
+          "size": 15217,
+          "sha256": "17620731852540b3970ff19c880a7b4980731c87a2c92e839205fcb7ab4baa27"
         },
         {
           "path": "src/game/tests.rs",
-          "size": 34812,
-          "sha256": "c1986564bd9012344ff2e6ec818345c5187bc5855bb14c46d75709a8af77d56a"
+          "size": 39885,
+          "sha256": "9203c5e2dea069ff386f197ac600fee7d55bd11cca67b765291fd9d7139f4788"
         },
         {
           "path": "src/gltf.rs",
-          "size": 57471,
-          "sha256": "825814ca812a10a24bb87d9f2e5ccbd2ea3256eef09134458bea58721f43ec72"
+          "size": 57581,
+          "sha256": "9822a10a74a1a70510355c718d4785cb5de890d28a4278da66072dcc18f7c566"
         },
         {
           "path": "src/gltf/tests.rs",
           "size": 39747,
           "sha256": "9d85027a7947b4c616655ba0a034c373d4d1b8d31bd91de17b4f60d9fea40718"
+        },
+        {
+          "path": "src/graphics_backend.rs",
+          "size": 3422,
+          "sha256": "09de39a22663531335535b72f6bf48363bc12bdabab24c167f32905154b2bc06"
         },
         {
           "path": "src/input.rs",
@@ -1037,14 +1072,24 @@
           "sha256": "08ba3466fe313c850832c1d8410dca40103939de68542e3e4ee52b43bf7c7f24"
         },
         {
+          "path": "src/lan_import.rs",
+          "size": 19894,
+          "sha256": "fa1a2a309246b446948feec1afca596a1660b71824622807f5f93624a02cd0f6"
+        },
+        {
+          "path": "src/lan_import/tests.rs",
+          "size": 5071,
+          "sha256": "e5e8f64a544622136c85fcf058f01467e2ac75a27a5f015d4a2bbe12a6d011c9"
+        },
+        {
           "path": "src/level.rs",
-          "size": 173733,
-          "sha256": "0498a0e506fcdccadbc043f4072bf9ac96800717d68d0e894188d76df4635402"
+          "size": 174258,
+          "sha256": "3c827233ae9b21b379085445216fec3f2cf314ecd8f83fe3b4178ee6a59a6e81"
         },
         {
           "path": "src/level/tests.rs",
-          "size": 42251,
-          "sha256": "b04a42e8323f14b2e90c2d792cf82a53d763bb9184f0aad2b8e9c711ecbd18e3"
+          "size": 42273,
+          "sha256": "2376901e95bf5813332a7f9ef5d9a44e61a9498c6850776741c36320113ffa06"
         },
         {
           "path": "src/lighting.rs",
@@ -1078,8 +1123,8 @@
         },
         {
           "path": "src/lighting/lightmap/atlas.rs",
-          "size": 20470,
-          "sha256": "159d008bc8c287da7fc03e5ff087e82229b5e30086f205a1426b4f653babfde0"
+          "size": 20476,
+          "sha256": "a90ea36311487a68cb14ea7d188e4a69db3f1972c879d9a9ba475472259b08b5"
         },
         {
           "path": "src/lighting/lightmap/cache.rs",
@@ -1098,8 +1143,8 @@
         },
         {
           "path": "src/lighting/lightmap/mod.rs",
-          "size": 20798,
-          "sha256": "801de45fcb131483af833aa98cf2ac593dd39409c4568d4bcabe7774813ab2bd"
+          "size": 20804,
+          "sha256": "1407ffb8208600825edcb42e8b0b1f2f6d12bf92c6f5ebbcead3937ca9502221"
         },
         {
           "path": "src/lighting/lightmap/plan.rs",
@@ -1143,8 +1188,8 @@
         },
         {
           "path": "src/lighting_audit_cases.rs",
-          "size": 76367,
-          "sha256": "ec09f06c1add790c32dd260686e09cde8f15d2dae9827944baa35ab222a20710"
+          "size": 76389,
+          "sha256": "0bcb0e07ed4a4551e250db560ad7539f3af002f474308916ad6f8944f2468949"
         },
         {
           "path": "src/lighting_isolation.rs",
@@ -1173,13 +1218,13 @@
         },
         {
           "path": "src/loader.rs",
-          "size": 91891,
-          "sha256": "53657243892e4a4a32e3b972799ed9c5df75d01944486ab77a7a348b57a1a002"
+          "size": 92766,
+          "sha256": "fa0b4caa53b8e83d28d12264ebeb9ca32854e52a1360399d32ddcddffe8dce52"
         },
         {
           "path": "src/loader/tests.rs",
-          "size": 80305,
-          "sha256": "fb6f435740bce345e625eb11dc2d8a627620c7c446e5a2ef6b26baf4a2a7f982"
+          "size": 80232,
+          "sha256": "6987458066071533c788ce350130a627d1ef89cd746782a63ca533ab1600fc21"
         },
         {
           "path": "src/logging.rs",
@@ -1188,8 +1233,8 @@
         },
         {
           "path": "src/main.rs",
-          "size": 61973,
-          "sha256": "9b89df9cdcbfa8784d7a926f1899b74e1f5fc143b7c5b126308cf00ffdaa4c8f"
+          "size": 68687,
+          "sha256": "ab2bf98f88f4ec8058291bf42e77b29821cca28224fcc211e3132ef97e64187a"
         },
         {
           "path": "src/materials.rs",
@@ -1267,14 +1312,19 @@
           "sha256": "45dbe16a27b01bafd011848140243cce9bfaf88f23664fe2c04db916c73f7225"
         },
         {
+          "path": "src/presentation.rs",
+          "size": 3207,
+          "sha256": "94f588cba1ad869e225b15b55bd640818015fc820b6a1ed36e93de12bad8a5fa"
+        },
+        {
           "path": "src/props.rs",
           "size": 9037,
           "sha256": "3978bf78034c01920e88f0c3b2062cf61c22a14f43a91b26d3b4ff4cd52c5bc6"
         },
         {
           "path": "src/props/tests.rs",
-          "size": 16095,
-          "sha256": "259b9f3a7ef63a78e34e75ac1df4300c3dfca24446ca1172177013fb33adeb30"
+          "size": 16183,
+          "sha256": "fe286518dcf8074feb43a4066be8f0fac882745fc95780c41504e5be6377a4c1"
         },
         {
           "path": "src/quality.rs",
@@ -1303,8 +1353,8 @@
         },
         {
           "path": "src/render/architecture.rs",
-          "size": 85609,
-          "sha256": "518e62f48b0ba0c0dfa8edbaf588e034a6eb1404a313332028af76cdcd5ef5ee"
+          "size": 85621,
+          "sha256": "e87de98b098379483561a1a9251d4e117fcf4aa256103310830d5b3e49dc52be"
         },
         {
           "path": "src/render/atmosphere.rs",
@@ -1318,8 +1368,8 @@
         },
         {
           "path": "src/render/dynamic.rs",
-          "size": 48798,
-          "sha256": "117daa8151b2f73bbef63828886fd97802b22485f6dede89490afe5418a5159d"
+          "size": 48767,
+          "sha256": "2999d0f0616774cd695efaf4aa4b354c755876209f0e3a0a0b2d7271c4b2104e"
         },
         {
           "path": "src/render/fixtures.rs",
@@ -1333,8 +1383,8 @@
         },
         {
           "path": "src/render/mesh.rs",
-          "size": 44938,
-          "sha256": "42a66ddb1ed1db02c23c13c2567003bc351460bb5f77ef4087593663af9b0491"
+          "size": 44944,
+          "sha256": "22ad3a190f674db50e95f7ba2df6599f3c2c488cfe36c69254f453aba31f1bf3"
         },
         {
           "path": "src/render/prop_atlas.rs",
@@ -1343,23 +1393,23 @@
         },
         {
           "path": "src/render/prop_atlas/tests.rs",
-          "size": 16161,
-          "sha256": "5d77f9f5d7fdfa1e075e17a5752207f48f3596d3b326681b6895e69a9189d5c3"
+          "size": 16534,
+          "sha256": "59de7a536e51125ec78d93397c9b77d796b1d2070ec61e503ab4a0e514126f25"
         },
         {
           "path": "src/render/props.rs",
-          "size": 20862,
-          "sha256": "49041681d0bdad7ba762a627ce8fb14feb8759a3a7697f4b304d6e137057a445"
+          "size": 20582,
+          "sha256": "8794c3b0bf3e878a3901f4403a48e8c5b759bd01940e7336edd94c5461ddc463"
         },
         {
           "path": "src/render/renderer.rs",
-          "size": 200083,
-          "sha256": "187572fbee32eab0d48e5e6a3fdc8f9b56f42895fdcd2195e66982c1dc204810"
+          "size": 199009,
+          "sha256": "679333c6ee350d4911f0e4b07dfa68a159d346882f1d467d3c0dfdb8bf189e0e"
         },
         {
           "path": "src/render/tests.rs",
-          "size": 249498,
-          "sha256": "66ac493f900120265b0f686d749129d35b4f11902bce7586427b1686702862f5"
+          "size": 252330,
+          "sha256": "b3f6e27f5575873224ebacf37df1cbe8521a65a7bd1e724f1f02f8fa5edca989"
         },
         {
           "path": "src/render/view.rs",
@@ -1383,8 +1433,8 @@
         },
         {
           "path": "src/spatial/tests.rs",
-          "size": 21932,
-          "sha256": "7b28c4b945f94b10f2fa7b438e5425a5a8a448b8b80472af20564be055355f68"
+          "size": 21984,
+          "sha256": "3909c1a6086d3fe72916f07bd065571440fae70620311d95ddda9544ce24600d"
         },
         {
           "path": "src/surface_audit.rs",
@@ -1398,13 +1448,128 @@
         },
         {
           "path": "src/ui.rs",
-          "size": 50087,
-          "sha256": "4810ca02cfecaeddb15400370ad098bb406400b37aa9abbaac46987ea1925806"
+          "size": 51848,
+          "sha256": "643d5e28bb2ee0a780a59b1346ef8293ffd8c5fac858ccc957a945fc228349b9"
+        },
+        {
+          "path": "src/ui/level_tools.rs",
+          "size": 8985,
+          "sha256": "6272b94c714bab4100d728321b570250dbf7784b762a8b9570539648f2211d50"
         },
         {
           "path": "tools/assets/validate.py",
-          "size": 48052,
-          "sha256": "546a1091e1582fae30535087a399955b2df1b94fe73b5d9981f0c246131ab1c7"
+          "size": 48332,
+          "sha256": "a7b84e3eaf2c356b113d6d21868943026ded6e24ad98af5a71c2ce93defc7c1e"
+        },
+        {
+          "path": "tools/level-editor/base/css/editor.css",
+          "size": 16757,
+          "sha256": "5e59abad900ef4bbbd07cdbcd0f61ccc2641e9c8d87687f38454e87f9245fcad"
+        },
+        {
+          "path": "tools/level-editor/base/index.html",
+          "size": 12775,
+          "sha256": "cbda172eb7e00ff3b83095337d808c1e7b685736f6408bdbf96be4fdd42a6a11"
+        },
+        {
+          "path": "tools/level-editor/base/js/app.js",
+          "size": 45676,
+          "sha256": "74f5608f7964738629c64abf6fbf1bce168004c7cb1f3889435494a7f1feb6eb"
+        },
+        {
+          "path": "tools/level-editor/base/js/camera3d.js",
+          "size": 17285,
+          "sha256": "9b814c7685755cbb65d7d4b2d700669528657bbe3a4e412e78b2b76c64be5cc9"
+        },
+        {
+          "path": "tools/level-editor/base/js/editor.js",
+          "size": 25234,
+          "sha256": "2b94456c567cef6afaab7b0be43b4e282447be4dd2ee06ffa6e1174f8fc6d47f"
+        },
+        {
+          "path": "tools/level-editor/base/js/geometry.js",
+          "size": 43383,
+          "sha256": "4c51dcb5e519f48213745ec14323429fafffb905b845c3fa5983c0fec10fb4fe"
+        },
+        {
+          "path": "tools/level-editor/base/js/history.js",
+          "size": 2476,
+          "sha256": "237522bb5fa6f44ff669f96ddbc3d1ac7016bf34ca0bccc9d044d27f34639f24"
+        },
+        {
+          "path": "tools/level-editor/base/js/io.js",
+          "size": 9271,
+          "sha256": "9f35c5f6fa021e99e4759c6c1cf5f1d7152c455beac0aa5cecf0a240e4fc3068"
+        },
+        {
+          "path": "tools/level-editor/base/js/jszip.min.js",
+          "size": 97630,
+          "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e"
+        },
+        {
+          "path": "tools/level-editor/base/js/lighting.js",
+          "size": 32575,
+          "sha256": "f6be30970cb10f105f3e94b7886464a1ca709e31b727a012172c573c30ccfc6f"
+        },
+        {
+          "path": "tools/level-editor/base/js/model.js",
+          "size": 41348,
+          "sha256": "146e7d8fce08bca0ffaf60a4159d5f8902ccd973f87292cd9fc7d5aca973639c"
+        },
+        {
+          "path": "tools/level-editor/base/js/ops.js",
+          "size": 23509,
+          "sha256": "8466155362f3d01c65b2a82497a720090f44715faaaab37f27627606affdb257"
+        },
+        {
+          "path": "tools/level-editor/base/js/properties.js",
+          "size": 41240,
+          "sha256": "b42c716b9eaa2185e2553d7c30a67fa6c12daa5a5f7e1193cb9fd96bb216531a"
+        },
+        {
+          "path": "tools/level-editor/base/js/props.js",
+          "size": 20039,
+          "sha256": "b6ffeee3e6dbf266ce95fbacd694202472313b00338af354ed9bf2d4226f4a65"
+        },
+        {
+          "path": "tools/level-editor/base/js/renderer.js",
+          "size": 21751,
+          "sha256": "323015026f34236c332aac8e78488242f235bc62996ffa0a5f83ca632fb586c3"
+        },
+        {
+          "path": "tools/level-editor/base/js/viewport3d.js",
+          "size": 46959,
+          "sha256": "a6113310c3479afe7adc8e375aa93cf317e737364f55ba02a7df3a5e9d4218b1"
+        },
+        {
+          "path": "tools/level-editor/build_portable.py",
+          "size": 6907,
+          "sha256": "08b4f8690484f0419b2cd92a13ed3d9d73163ecef228a560111103abad1befff"
+        },
+        {
+          "path": "tools/level-editor/index.html",
+          "size": 533786,
+          "sha256": "767583cd62d484bac45b9712c179b17cb203c73ce09b7544987bc040e015c60e"
+        },
+        {
+          "path": "tools/level-editor/portable.css",
+          "size": 5358,
+          "sha256": "95007e72ea29e560912f6debbef75b990091cb425ba3ab86813576628deabdfb"
+        },
+        {
+          "path": "tools/level-editor/portable.js",
+          "size": 11147,
+          "sha256": "55ca9612914792a9d5b07dd486892e39d6bf998516a9081b4e4be0f7cf4b2f56"
+        },
+        {
+          "path": "tools/level-editor/upload.html",
+          "size": 2400,
+          "sha256": "baba5e612f75ba4b0cbee09771432ab9fc56abc22fadd36a76fc9c78412c255e"
+        },
+        {
+          "path": "tools/levels/export_maps.cjs",
+          "size": 13774,
+          "sha256": "8a79b4b6b7c0679cfb23528a7d342c7650abdecde5b6346acf387094a84c0092"
         }
       ]
     },
