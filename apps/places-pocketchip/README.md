@@ -92,11 +92,12 @@ absolute, private (0700), and outside the package.
 ## Build and play your own level
 
 1. Open **Build Level** on the title screen for the link and QR. On a computer,
-   download or copy the single [portable HTML editor](tools/level-editor/index.html)
-   and open it in a browser. GitHub shows the file source, so use its download
-   action or download the repository ZIP and open
-   `apps/places-pocketchip/tools/level-editor/index.html`. No install, internet
-   connection, or third-party service is needed. The LAN import page also
+   download `places-pocketchip-level-editor.html` from the same
+   [PocketCHIP release](https://github.com/csd113/Vitrallis-Apps/releases) and
+   open it in a browser. You can also open
+   [the same HTML](tools/level-editor/index.html) inside the standalone archive.
+   GitHub serves the standalone HTML as a download. After downloading, no
+   installation, network, or third-party service is needed. The LAN import page also
    serves that same file while pairing is open. Browser and map build inputs
    are part of this package under `tools/level-editor/base/`.
 2. Use **Room** and **Wall** to make a plan. Put doors in the walls, add lights

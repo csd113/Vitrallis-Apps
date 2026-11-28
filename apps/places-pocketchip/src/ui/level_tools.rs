@@ -7,7 +7,7 @@ use crate::{game::AppState, render::Vertex};
 
 const NOTES: &str = include_str!(concat!(env!("OUT_DIR"), "/release-notes.txt"));
 const NOTES_VISIBLE: usize = 13;
-const EDITOR_LINK: &str = "github.com/csd113/Vitrallis-Apps";
+const EDITOR_LINK: &str = "github.com/csd113/Vitrallis-Apps/releases";
 const ACCENT: [f32; 3] = [0.98, 0.91, 0.54];
 const PAPER: [f32; 3] = [0.89, 0.91, 0.84];
 const DIM: [f32; 3] = [0.65, 0.76, 0.68];
@@ -189,10 +189,9 @@ fn build_geometry(vertices: &mut Vec<Vertex>) {
     draw_text(vertices, EDITOR_LINK, 34.0, 66.0, 0.95, ACCENT);
     for (i, line) in [
         "On a phone or computer:",
-        "1. Download the repository ZIP.",
-        "2. Open apps/places-pocketchip/",
-        "   tools/level-editor/index.html.",
-        "3. Build, validate and Save JSON.",
+        "1. Download the level editor HTML.",
+        "2. Open it in a web browser.",
+        "3. Build, check and export JSON.",
         "",
         "Already on the same Wi-Fi?",
         "Import Level also offers the editor.",
