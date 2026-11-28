@@ -11,7 +11,6 @@
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
     clippy::cast_sign_loss,
-    clippy::collection_is_never_read,
     clippy::expect_used,
     clippy::float_cmp,
     clippy::indexing_slicing,
@@ -3006,7 +3005,6 @@ fn generated_decal_atlas_cells_match_their_sheet_slots() {
 #[test]
 fn every_decal_material_resolves_to_one_sheet_slot() {
     let mut seen = std::collections::HashSet::new();
-    let mut rects = Vec::new();
     for material in DECAL_MATERIALS {
         let slot = decal_material_slot(material).expect("known decal material");
         assert!(seen.insert(slot), "{material} shares slot {slot}");
@@ -3017,7 +3015,6 @@ fn every_decal_material_resolves_to_one_sheet_slot() {
                 "{material} samples outside the sheet: {uv:?}"
             );
         }
-        rects.push(rect);
     }
     assert_eq!(decal_material_slot("core:not_a_decal"), None);
 }

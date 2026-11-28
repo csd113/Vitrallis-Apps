@@ -11,7 +11,6 @@
     clippy::unwrap_in_result,
     clippy::indexing_slicing,
     clippy::panic,
-    clippy::redundant_clone,
     clippy::too_many_lines,
     clippy::uninlined_format_args,
     clippy::unwrap_used
@@ -1564,7 +1563,7 @@ fn test_ceiling_light_colour_is_optional_validated_and_round_trips() {
         assert!(error.contains("colour"), "unexpected error: {error}");
     }
     // Programmatic non-finite channels are rejected by the same rule.
-    let mut non_finite = explicit.clone();
+    let mut non_finite = explicit;
     non_finite.ceiling_lights[0].color = Some(crate::lighting::LightColor::rgb(f32::NAN, 0.5, 0.5));
     assert!(validate_level(&non_finite).is_err());
     // And sanitising them for baking can never produce negative or
@@ -1676,7 +1675,7 @@ fn test_validate_level_rejects_malformed_decals() {
     let mut level = base.clone();
     level.decals[0].width = 11.0;
     assert!(validate_level(&level).is_err(), "oversized width");
-    let mut level = base.clone();
+    let mut level = base;
     level.decals[0].material = "  ".into();
     assert!(validate_level(&level).is_err(), "empty material");
 

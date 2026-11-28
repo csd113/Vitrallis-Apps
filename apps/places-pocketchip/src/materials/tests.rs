@@ -8,7 +8,6 @@
     clippy::indexing_slicing,
     clippy::needless_raw_string_hashes,
     clippy::panic,
-    clippy::redundant_clone,
     clippy::float_cmp
 )]
 
@@ -408,7 +407,7 @@ fn pack_materials_parse_both_shapes_and_decode_from_pack_bytes() {
     .expect("encode");
     let mut textures = HashMap::new();
     textures.insert("textures/wall.png".to_string(), Rc::from(png.clone()));
-    textures.insert("wall.png".to_string(), Rc::<[u8]>::from(png.clone()));
+    textures.insert("wall.png".to_string(), Rc::<[u8]>::from(png));
     let json = r#"{
         "materials": {
             "pack:wall": { "texture": "textures/wall.png", "tile_metres": 3.0,

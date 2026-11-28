@@ -29,7 +29,6 @@
     clippy::float_cmp,
     clippy::indexing_slicing,
     clippy::panic,
-    clippy::suboptimal_flops,
     clippy::unwrap_used
 )]
 
@@ -97,14 +96,14 @@ fn sub(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
 
 fn cross(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
     [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
+        a[2].mul_add(-b[1], a[1] * b[2]),
+        a[0].mul_add(-b[2], a[2] * b[0]),
+        a[1].mul_add(-b[0], a[0] * b[1]),
     ]
 }
 
 fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+    a[2].mul_add(b[2], a[1].mul_add(b[1], a[0] * b[0]))
 }
 
 /// A pair of triangles that lie in the same plane and overlap.
@@ -256,7 +255,7 @@ fn signed_area(points: &[[f32; 2]]) -> f32 {
     for index in 0..points.len() {
         let current = points[index];
         let next = points[(index + 1) % points.len()];
-        area += current[0] * next[1] - next[0] * current[1];
+        area += next[0].mul_add(-current[1], current[0] * next[1]);
     }
     area * 0.5
 }
@@ -265,7 +264,8 @@ fn signed_area(points: &[[f32; 2]]) -> f32 {
 fn clip_polygon(subject: &[[f32; 2]], start: [f32; 2], end: [f32; 2]) -> Vec<[f32; 2]> {
     let mut out = Vec::with_capacity(subject.len() + 1);
     let inside = |p: [f32; 2]| {
-        (end[0] - start[0]) * (p[1] - start[1]) - (end[1] - start[1]) * (p[0] - start[0]) >= -1e-9
+        (end[1] - start[1]).mul_add(-(p[0] - start[0]), (end[0] - start[0]) * (p[1] - start[1]))
+            >= -1e-9
     };
     for (index, &current) in subject.iter().enumerate() {
         let previous = subject[(index + subject.len() - 1) % subject.len()];
@@ -290,12 +290,12 @@ fn clip_polygon(subject: &[[f32; 2]], start: [f32; 2], end: [f32; 2]) -> Vec<[f3
 fn line_intersection(a0: [f32; 2], a1: [f32; 2], b0: [f32; 2], b1: [f32; 2]) -> Option<[f32; 2]> {
     let d0 = [a1[0] - a0[0], a1[1] - a0[1]];
     let d1 = [b1[0] - b0[0], b1[1] - b0[1]];
-    let denominator = d0[0] * d1[1] - d0[1] * d1[0];
+    let denominator = d0[1].mul_add(-d1[0], d0[0] * d1[1]);
     if denominator.abs() < 1e-12 {
         return None;
     }
-    let t = ((b0[0] - a0[0]) * d1[1] - (b0[1] - a0[1]) * d1[0]) / denominator;
-    Some([a0[0] + d0[0] * t, a0[1] + d0[1] * t])
+    let t = (b0[1] - a0[1]).mul_add(-d1[0], (b0[0] - a0[0]) * d1[1]) / denominator;
+    Some([d0[0].mul_add(t, a0[0]), d0[1].mul_add(t, a0[1])])
 }
 
 fn polygon_area(points: &[[f32; 2]]) -> f32 {
@@ -429,7 +429,8 @@ fn covers_xz(triangle: &Triangle, x: f32, z: f32) -> bool {
     let first = triangle.points[0];
     let second = triangle.points[1];
     let third = triangle.points[2];
-    let edge = |p: [f32; 3], q: [f32; 3]| (q[0] - p[0]) * (z - p[2]) - (q[2] - p[2]) * (x - p[0]);
+    let edge =
+        |p: [f32; 3], q: [f32; 3]| (q[2] - p[2]).mul_add(-(x - p[0]), (q[0] - p[0]) * (z - p[2]));
     let (e0, e1, e2) = (edge(first, second), edge(second, third), edge(third, first));
     let has_negative = e0 < -1e-6 || e1 < -1e-6 || e2 < -1e-6;
     let has_positive = e0 > 1e-6 || e1 > 1e-6 || e2 > 1e-6;

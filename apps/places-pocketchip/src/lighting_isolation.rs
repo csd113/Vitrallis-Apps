@@ -27,8 +27,6 @@
     clippy::expect_used,
     clippy::indexing_slicing,
     clippy::panic,
-    clippy::redundant_clone,
-    clippy::suboptimal_flops,
     clippy::while_float
 )]
 
@@ -286,7 +284,7 @@ fn a_lit_corner_has_no_artificial_collapse() {
     );
     let mut previous = (f32::NAN, 0.0_f32);
     for step in 0..=30 {
-        let x = 0.2 + step as f32 * 0.1;
+        let x = (step as f32).mul_add(0.1, 0.2);
         let sample = lighting
             .sample_face(
                 north_room,
@@ -346,7 +344,7 @@ fn every_fixture_contributes_independently_near_a_coloured_corner() {
     );
     // Removing the red fixture must not disturb the blue contribution: each
     // light is evaluated on its own visibility, not as a group.
-    let mut without_red = level.clone();
+    let mut without_red = level;
     without_red
         .ceiling_lights
         .retain(|light| light.emitted_color().r <= 0.5);
