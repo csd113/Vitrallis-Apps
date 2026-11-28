@@ -53,6 +53,11 @@ notice records below remain applicable to separately licensed components.
   confirmation that Codex created the apps and their assets. No external font
   source is asserted; the previous request to confirm authorship is resolved.
 
+- Vitrallis SSH dynamically uses system SDL2 and OpenSSH and optionally uses
+  the system Secret Service. Its ARMv7 Rust dependency versions and notices,
+  along with the DejaVu glyph subset attribution and original icon source,
+  are documented in its [package notices](apps/vitrallis-ssh/THIRD_PARTY_NOTICES.md).
+
 ## Publication boundary
 
 The local catalog matched the default-branch GitHub catalog on 2026-09-20. Catalog

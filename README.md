@@ -54,8 +54,10 @@ manifest v1**. Runtime requirements and device verification vary by app; see
 | [Firefly Field](apps/firefly-field/README.md) | A calm, fullscreen pixel-art firefly meadow rendered through SDL2. |
 | [Music](apps/music/README.md) | Browse local music, play tracks, and see song information and album artwork. |
 | [Sketch](apps/sketch/README.md) | Draw with touch or keys, undo strokes, and save lossless PNG sketches. |
+| [Vitrallis SSH](apps/vitrallis-ssh/README.md) | Saved SSH hosts, an interactive PocketCHIP terminal and optional secure password storage. |
 
 App Center offers Install or Update for eligible entries in `apps.json`.
+On supported ARMv7 Linux, choose **Refresh → Vitrallis SSH → Install**.
 Places for PocketCHIP is sourced from this repository. For a fresh install,
 choose **Refresh → Places → Install** in App Center. For standalone packages
 and older Places receipts, see the [Places install guide](apps/places-pocketchip/README.md#install-and-update). The

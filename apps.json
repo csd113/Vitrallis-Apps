@@ -1888,6 +1888,150 @@
           "sha256": "9042b76cf9be3f8fdc8d8b07f972b787ffad65b3983c7bbd7ae8fe7047abc722"
         }
       ]
+    },
+    {
+      "id": "io.vitrallis.ssh",
+      "installable": true,
+      "name": "Vitrallis SSH",
+      "version": "0.1.0",
+      "runtime": "rust",
+      "binaries": {
+        "armv7-unknown-linux-gnueabihf": "bin/armv7-unknown-linux-gnueabihf/app"
+      },
+      "permissions": {
+        "network": true,
+        "audio": false,
+        "storage": true
+      },
+      "description": "Saved SSH hosts with a native interactive terminal and optional secure password storage.",
+      "compatibility_notes": "ARMv7 hard-float Linux, glibc 2.36+, SDL2 2.26.5+ and OpenSSH 9.2+. Secret Service optional. Real App Center install, managed launch and stable publisher update verified in ARMv7 emulation. Physical PocketCHIP validation pending.",
+      "source": {
+        "repository": "csd113/Vitrallis-Apps",
+        "commit": "82eec6cb5ab78c36efe1bb6d9ed5e53d961ae61a",
+        "path": "apps/vitrallis-ssh"
+      },
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "size": 455,
+          "sha256": "63173e37c5318c2e71143bca849df62f245556760c02938a966a76e644a1e019"
+        },
+        {
+          "path": "Cargo.lock",
+          "size": 9133,
+          "sha256": "ef1f1262190a92f1aded3b3c6daac927d85eb9335ef7bf7803bffbbc7fd45b38"
+        },
+        {
+          "path": "Cargo.toml",
+          "size": 781,
+          "sha256": "a7c58eda821853097595b0b1927268b3776cfa1c4a42f96d687f396fee80cbc2"
+        },
+        {
+          "path": "LICENSE",
+          "size": 1105,
+          "sha256": "2dd5ab27f2b99034fd0f8e464f095f431f5c90ade71df3c660fb575c2ae154cd"
+        },
+        {
+          "path": "README.md",
+          "size": 6100,
+          "sha256": "3103a76482de4831d27497a209ccbef0ac008795761086e92b4a4120af683a19"
+        },
+        {
+          "path": "THIRD_PARTY_LICENSES.txt",
+          "size": 346247,
+          "sha256": "e4d1bda558704a05e15ab6f9ddad5c10af80db1568864fd5e9646f0096e57563"
+        },
+        {
+          "path": "THIRD_PARTY_NOTICES.md",
+          "size": 738,
+          "sha256": "4a74d95c59f5df801f5b20ee506f181c972db0fb2f618e3a1bfb4e95ecfb7297"
+        },
+        {
+          "path": "app.toml",
+          "size": 246,
+          "sha256": "8803f2ed569a9adfe24f4ef14aa3f1ee86d90fca5e07788578e88d295ee390bd"
+        },
+        {
+          "path": "assets/FONT-LICENSE.txt",
+          "size": 3857,
+          "sha256": "e81d9dced49fea2a7d576cbea283873de58563c5d488f954deb282843c3ea79c"
+        },
+        {
+          "path": "assets/README.md",
+          "size": 493,
+          "sha256": "53096bb5c1367ea427ed7bc233816f589b3ab338322a7113f49052beb854f3a6"
+        },
+        {
+          "path": "assets/body.mask",
+          "size": 15485,
+          "sha256": "c8bdc5516964ca0fade9269c2dff089ad1537189a7e42e9907dc6e887c6172c5"
+        },
+        {
+          "path": "assets/icon.svg",
+          "size": 525,
+          "sha256": "47b2a7fcf53f955a234a4de4ccabf0f8edb59d5f62ab976e3d5b01d7fab5d552"
+        },
+        {
+          "path": "assets/terminal.mask",
+          "size": 14495,
+          "sha256": "6cffcaf5287e255f8e9aa7890348308d7459e72bf832da7d633786834117d865"
+        },
+        {
+          "path": "assets/title.mask",
+          "size": 28595,
+          "sha256": "346dd99fc1469c17c9a2a4a32095476973f2c4c5f7e40cb69dc7a95b6aba29fa"
+        },
+        {
+          "path": "bin/armv7-unknown-linux-gnueabihf/app",
+          "size": 621744,
+          "sha256": "844ec9dc48158b7bc0df3899338ae915a9472eaa5fd5fb03d558a607174687e9"
+        },
+        {
+          "path": "docs/development.md",
+          "size": 3138,
+          "sha256": "67f25576deaa9786f24450a81bfe7a5949388e711a931cc9771aaf582006137f"
+        },
+        {
+          "path": "icon.png",
+          "size": 4788,
+          "sha256": "2f09f9f6b3a0583c88e1e85ad817bda9ac8a5acf455ce370fbfd20028a1a9279"
+        },
+        {
+          "path": "src/gfx.rs",
+          "size": 8024,
+          "sha256": "38d851b235559988c2ebbc2aa406805d6b96924153bf8c7e692123246155b500"
+        },
+        {
+          "path": "src/main.rs",
+          "size": 808,
+          "sha256": "d9d057e9dcaea1eb0026fc22948a31806c7d1245d7ec9889db84bb9f9c1b32f5"
+        },
+        {
+          "path": "src/secret.rs",
+          "size": 9350,
+          "sha256": "381f5ff4eda188d9ba166cdddd57a91a7873bf04127bef51deb603252dfa43fd"
+        },
+        {
+          "path": "src/ssh.rs",
+          "size": 18831,
+          "sha256": "3bfdc6c73b33785db2dfb4b2c1d85832330a423418b40992207eb8c3d753d9a6"
+        },
+        {
+          "path": "src/store.rs",
+          "size": 12882,
+          "sha256": "619a15cf6221517f8b09886bf0571b95fd20a9a147c61340d3f2dc727412c712"
+        },
+        {
+          "path": "src/ui.rs",
+          "size": 33573,
+          "sha256": "8f2bdcf4ec0c06adc654125e66411f3acab406ee29096e6f7c8068ac17250858"
+        },
+        {
+          "path": "src/ui/draw.rs",
+          "size": 20234,
+          "sha256": "6c7275e9a35a86d4c9c39c9d56881dd3744ac0ac752d44bb566697e2d8cde2c8"
+        }
+      ]
     }
   ]
 }
