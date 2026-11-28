@@ -73,7 +73,7 @@ is not installation certification.
 | [Sketch](../apps/sketch/README.md) | Python 3.11+, Tk, Pillow >=10.4,<13 | October 3 managed 0.1.0 drawing/save/open/lifecycle and 17 native tests; physical touch/scanout unverified |
 | [Vitrallis Media Carousel](../apps/vitrallis-media-carousel/README.md) | Python 3.9+, Tk 8.6; automatic Pillow >=10.4,<13 and qrcode >=7.4,<9; optional system ffmpeg/ffprobe | October 3 managed 0.4.3 lifecycle and native 0.4.4 VP8 source repair; cold startup remains slow |
 | [Firefly Field](../apps/firefly-field/README.md) | Python 3.8+, system SDL2 2.0+ and video driver; SDL 2.0.18+ enables batching; no pip dependencies | October 3 managed 0.3.1 lifecycle and native 0.3.2 packing comparison; low FPS remains a concern |
-| [Places](../apps/places-pocketchip/README.md) | ARMv7 hard-float Linux, glibc 2.36+, SDL2 2.32+, Mali/Lima GLES2 and X11; source is Vitrallis-Apps | Fresh 0.12.0 App Center installation verified in ARMv7 Linux emulation with Shell 1.0.4. Physical Mali/Lima rendering and automatic update from a legacy publisher receipt are unverified |
+| [Places](../apps/places-pocketchip/README.md) | ARMv7 hard-float Linux, glibc 2.36+, SDL2 2.32+, Mali/Lima GLES2 and X11; source is Vitrallis-Apps | Fresh 0.12.0 install and missing-binary Repair verified in ARMv7 Linux emulation with Shell 1.0.4. Repair restored all 234 pinned files and preserved AppData. The managed launcher reached X11/GLES and correctly rejected the emulator’s software renderer. Physical Mali/Lima and automatic update from a legacy publisher receipt remain unverified |
 
 See [September 19 platform/app evidence](verification/platform-app-refinements-2026-09-19/README.md),
 [Carousel-Rust lifecycle evidence](verification/carousel-rust-2026-09-19/README.md),
