@@ -1,0 +1,372 @@
+{
+  "format_version": 1,
+  "id": "pool_closing_time",
+  "name": "Closing Time at the Pool",
+  "author": "Places Team",
+  "spawn": {
+    "x": 11,
+    "z": -3.9,
+    "yaw_degrees": 180
+  },
+  "defaults": {
+    "wall": "core:pool_tile_wall_01",
+    "floor": "core:pool_tile_deck_01",
+    "ceiling": "core:pool_ceiling_01"
+  },
+  "rooms": [
+    {
+      "x": 0,
+      "z": -6,
+      "width": 22,
+      "depth": 6,
+      "height": 2.8,
+      "material": "home:tile_home_01"
+    },
+    {
+      "x": 0,
+      "z": 0,
+      "width": 22,
+      "depth": 26,
+      "height": 5.5
+    },
+    {
+      "x": 0,
+      "z": 26,
+      "width": 22,
+      "depth": 6,
+      "height": 2.9,
+      "material": "home:tile_home_01"
+    }
+  ],
+  "walls": [
+    {
+      "x": 0,
+      "z": -6.12,
+      "width": 22,
+      "depth": 0.24,
+      "height": 2.8
+    },
+    {
+      "x": 0,
+      "z": -0.12,
+      "width": 22,
+      "depth": 0.24,
+      "height": 5.5,
+      "openings": [
+        {
+          "kind": "passage",
+          "offset": 9.95,
+          "width": 2.1,
+          "height": 2.05
+        }
+      ]
+    },
+    {
+      "x": 0,
+      "z": 25.88,
+      "width": 22,
+      "depth": 0.24,
+      "height": 5.5,
+      "openings": [
+        {
+          "kind": "passage",
+          "offset": 9.95,
+          "width": 2.1,
+          "height": 2.05
+        }
+      ]
+    },
+    {
+      "x": 0,
+      "z": 31.88,
+      "width": 22,
+      "depth": 0.24,
+      "height": 2.9
+    },
+    {
+      "x": -0.12,
+      "z": -6,
+      "width": 0.24,
+      "depth": 6,
+      "height": 2.8
+    },
+    {
+      "x": 21.88,
+      "z": -6,
+      "width": 0.24,
+      "depth": 6,
+      "height": 2.8
+    },
+    {
+      "x": -0.12,
+      "z": 0,
+      "width": 0.24,
+      "depth": 26,
+      "height": 5.5
+    },
+    {
+      "x": 21.88,
+      "z": 0,
+      "width": 0.24,
+      "depth": 26,
+      "height": 5.5
+    },
+    {
+      "x": -0.12,
+      "z": 26,
+      "width": 0.24,
+      "depth": 6,
+      "height": 2.9
+    },
+    {
+      "x": 21.88,
+      "z": 26,
+      "width": 0.24,
+      "depth": 6,
+      "height": 2.9
+    }
+  ],
+  "floor_patches": [
+    {
+      "x": 16.72,
+      "z": 15.6,
+      "width": 3.3,
+      "depth": 5.5,
+      "material": "core:pool_deck_wet_01"
+    }
+  ],
+  "decals": [
+    {
+      "x": 6.16,
+      "y": 0,
+      "z": 4.68,
+      "width": 1.5,
+      "height": 1.5,
+      "rotation_degrees": 0,
+      "material": "core:decal_no_diving_01",
+      "surface": "floor"
+    },
+    {
+      "x": 11,
+      "y": 0,
+      "z": 30.08,
+      "width": 1.5,
+      "height": 1.5,
+      "rotation_degrees": 0,
+      "material": "core:decal_stripes_01",
+      "surface": "floor"
+    }
+  ],
+  "ceiling_lights": [
+    {
+      "fixture": "home:ceiling_light_round",
+      "x": 11,
+      "z": -3.12,
+      "rotation_degrees": 0,
+      "brightness": 1.1
+    },
+    {
+      "fixture": "core:pool_light_round",
+      "x": 5.5,
+      "z": 7.54,
+      "rotation_degrees": 0,
+      "brightness": 1.55,
+      "color": [
+        0.58,
+        0.86,
+        1
+      ]
+    },
+    {
+      "fixture": "core:pool_light_round",
+      "x": 11,
+      "z": 12.74,
+      "rotation_degrees": 0,
+      "brightness": 1.6,
+      "color": [
+        0.88,
+        1,
+        1
+      ]
+    },
+    {
+      "fixture": "core:pool_light_round",
+      "x": 16.5,
+      "z": 17.94,
+      "rotation_degrees": 0,
+      "brightness": 1.25,
+      "color": [
+        0.57,
+        0.87,
+        0.96
+      ]
+    },
+    {
+      "fixture": "home:ceiling_light_round",
+      "x": 11,
+      "z": 29.78,
+      "rotation_degrees": 0,
+      "brightness": 1.42,
+      "color": [
+        1,
+        0.76,
+        0.43
+      ]
+    }
+  ],
+  "props": [
+    {
+      "model": "core:water_cooler",
+      "x": 8.14,
+      "z": -2.64,
+      "rotation_degrees": 0,
+      "solid": true
+    },
+    {
+      "model": "core:pool_chair",
+      "x": 14.96,
+      "z": -2.34,
+      "rotation_degrees": 150,
+      "solid": true
+    },
+    {
+      "model": "spooner-man",
+      "x": 13.64,
+      "z": -2.7,
+      "rotation_degrees": 300
+    },
+    {
+      "model": "core:pool_ladder",
+      "x": 3.74,
+      "z": 5.46,
+      "rotation_degrees": 90,
+      "solid": true
+    },
+    {
+      "model": "core:pool_guardrail_straight",
+      "x": 9.35,
+      "z": 12.22,
+      "rotation_degrees": 90,
+      "solid": true
+    },
+    {
+      "model": "core:pool_guardrail_straight",
+      "x": 12.716,
+      "z": 12.22,
+      "rotation_degrees": 90,
+      "solid": true
+    },
+    {
+      "model": "core:pool_chair",
+      "x": 17.16,
+      "z": 8.32,
+      "rotation_degrees": 270,
+      "solid": true
+    },
+    {
+      "model": "core:pool_chair",
+      "x": 17.82,
+      "z": 11.7,
+      "rotation_degrees": 270,
+      "solid": true
+    },
+    {
+      "model": "core:pool_curtain_straight",
+      "x": 17.82,
+      "z": 15.34,
+      "rotation_degrees": 90
+    },
+    {
+      "model": "core:pool_curtain_corner",
+      "x": 18.7,
+      "z": 16.64,
+      "rotation_degrees": 0
+    },
+    {
+      "model": "spooner-man",
+      "x": 18.7,
+      "z": 15.6,
+      "rotation_degrees": 240,
+      "scale": 0.85
+    },
+    {
+      "model": "spooner-man",
+      "x": 12.232,
+      "z": 15.6,
+      "rotation_degrees": 180,
+      "scale": 1.1
+    },
+    {
+      "model": "core:washing_machine",
+      "x": 7.04,
+      "z": 29.36,
+      "rotation_degrees": 90,
+      "solid": true
+    },
+    {
+      "model": "core:cardboard_box",
+      "x": 13.86,
+      "z": 30.5,
+      "rotation_degrees": 20
+    },
+    {
+      "model": "core:washer_drum",
+      "x": 7.48,
+      "z": 27.68,
+      "rotation_degrees": 45
+    },
+    {
+      "model": "core:stove",
+      "x": 14.74,
+      "z": 28.88,
+      "rotation_degrees": 270,
+      "scale": 0.8,
+      "solid": true
+    }
+  ],
+  "finish": {
+    "x": 11,
+    "z": 30.08,
+    "radius": 1.1
+  },
+  "floor_regions": [
+    {
+      "x": 2.5,
+      "z": 7,
+      "width": 5.5,
+      "depth": 13,
+      "offset_y": -0.16,
+      "material": "core:pool_deck_wet_01"
+    },
+    {
+      "x": 9,
+      "z": 9,
+      "width": 4,
+      "depth": 9,
+      "offset_y": 1.05,
+      "material": "core:pool_tile_deck_01"
+    }
+  ],
+  "stairs": [
+    {
+      "x": 9,
+      "z": 4,
+      "width": 4,
+      "depth": 5,
+      "rise": 1.05,
+      "steps": 7,
+      "material": "core:pool_tile_deck_01"
+    }
+  ],
+  "ramps": [
+    {
+      "x": 9,
+      "z": 18,
+      "width": 4,
+      "depth": 5,
+      "offset_y": 1.05,
+      "rise": -1.05,
+      "material": "core:pool_tile_deck_01"
+    }
+  ]
+}

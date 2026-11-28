@@ -241,7 +241,7 @@ impl LightmapPatch {
     /// World position of local `(u, v)`, `origin + u_axis*u + v_axis*v`, with
     /// both coordinates clamped to `0..=1`.
     #[must_use]
-    pub fn point_at(&self, u: f32, v: f32) -> [f32; 3] {
+    pub const fn point_at(&self, u: f32, v: f32) -> [f32; 3] {
         let u = if u.is_finite() {
             u.clamp(0.0, 1.0)
         } else {

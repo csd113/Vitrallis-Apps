@@ -152,7 +152,10 @@ pub fn read_zip_level_json<R: Read + Seek>(reader: R) -> Result<String, String> 
         if entry.is_dir() {
             continue;
         }
-        let name = entry.name().replace('\\', "/");
+        let name = entry
+            .name()
+            .map_err(|e| format!("Invalid ZIP name at entry {i}: {e}"))?
+            .replace('\\', "/");
         let file_name = name.rsplit('/').next().unwrap_or(&name);
         if file_name.eq_ignore_ascii_case("level.json") {
             target = Some(i);
@@ -195,7 +198,10 @@ pub fn extract_zip<R: Read + Seek>(reader: R) -> Result<RawPackContents, String>
         }
 
         // Security: Path traversal validation
-        let raw_name = file.name().to_string();
+        let raw_name = file
+            .name()
+            .map_err(|e| format!("Invalid ZIP name at entry {i}: {e}"))?
+            .into_owned();
         if raw_name.contains("..") || raw_name.starts_with('/') || raw_name.starts_with('\\') {
             return Err(format!(
                 "Unsafe path traversal detected in ZIP entry: {raw_name}"
@@ -439,6 +445,7 @@ pub fn validate_level(level: &LevelDef) -> Result<(), String> {
     validate_header(level)?;
     validate_element_limits(level)?;
     validate_rooms(level)?;
+    validate_finish(level)?;
     validate_surface_shine(level)?;
     validate_floor_regions(level)?;
     validate_walls(level)?;
@@ -450,6 +457,26 @@ pub fn validate_level(level: &LevelDef) -> Result<(), String> {
     validate_decal_surfaces(level)?;
     validate_animated_emissions(level)?;
     validate_geometry_budget(level)
+}
+
+/// Optional completion markers must be bounded, on the map, and separate from spawn.
+fn validate_finish(level: &LevelDef) -> Result<(), String> {
+    let Some(finish) = level.finish else {
+        return Ok(());
+    };
+    if !finish.x.is_finite()
+        || !finish.z.is_finite()
+        || !(0.5..=3.0).contains(&finish.radius)
+        || !level
+            .room_iter()
+            .any(|room| room.contains(finish.x, finish.z))
+        || finish.contains(level.spawn.x, level.spawn.z)
+    {
+        return Err(
+            "Level finish must be on the map, away from spawn, with a radius of 0.5 to 3 m".into(),
+        );
+    }
+    Ok(())
 }
 
 /// Animated emissions: a known effect, a finite rate and a bounded depth.

@@ -428,7 +428,7 @@ fn encode_light(color: [f32; 3]) -> [u8; 3] {
 }
 
 /// Encodes one clamped linear channel as a byte, rounding to nearest.
-fn encode_channel(value: f32) -> u8 {
+const fn encode_channel(value: f32) -> u8 {
     if value.is_nan() {
         return 0;
     }

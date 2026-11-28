@@ -239,7 +239,7 @@ impl From<Vertex> for PackedVertex {
 /// The input is clamped rather than wrapped: a value outside [0, 1] (a malformed
 /// level, an over-bright hand-authored shade) must stay at the closest legal
 /// value instead of flipping to the opposite end of the range.
-fn quantize_unit(value: f32) -> u8 {
+const fn quantize_unit(value: f32) -> u8 {
     if value.is_nan() {
         // An undefined shade must not become a bright one.
         return 0;

@@ -34,6 +34,9 @@ const fn clamp_sim_delta(delta: f32) -> f32 {
 pub enum AppState {
     MainMenu,
     LevelSelect,
+    BuildLevel,
+    ImportLevel,
+    WhatsNew,
     Settings,
     Playing,
     Paused,
@@ -176,7 +179,11 @@ impl Game {
             AppState::Paused => {
                 self.set_app_state(AppState::Playing);
             }
-            AppState::LevelSelect | AppState::Settings => {
+            AppState::LevelSelect
+            | AppState::Settings
+            | AppState::BuildLevel
+            | AppState::ImportLevel
+            | AppState::WhatsNew => {
                 self.set_app_state(AppState::MainMenu);
             }
             AppState::MainMenu => {}

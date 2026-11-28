@@ -1,21 +1,22 @@
 # Shipped levels
 
-`places_demo.json` is the only level bundled with the game. It is discovered at
-startup, appears in the Level Select menu, and is the level the game boots into.
-Boot straight into it with `LIMINAL_LEVEL=places_demo`.
+`assets/levels/` contains the four official levels. The game still starts on
+Places Demo behind the title screen. All four are available in Level Select,
+along with user levels kept under the separate AppData directory.
 
-`assets/levels/` is the shipped-level directory: every `*.json` here is
-packaged. Nothing here is hard-coded, so adding a file adds a menu entry and
-removing one removes it. Drop-in user levels live in `levels/` at the repository
-root and are discovered alongside the demo without being packaged;
-`tests/fixtures/levels/` holds the engine regression fixtures and is never
-packaged.
+| ID | Level |
+| --- | --- |
+| `places_demo` | Places Demo |
+| `office_after_hours` | Office After Hours |
+| `home_wrong_scale` | The House That Shrunk |
+| `pool_closing_time` | Closing Time at the Pool |
 
-## The official demo
-
-| id | name | what it is |
-| --- | --- | --- |
-| `places_demo` | Places Demo | **The showcase.** One continuous route through everything the project does: office → doorways and windows → red stair hall → empty pool → two steps up → quiet corridor → final doorway into the unmade world. Start here. |
+The three new maps are deterministic exports from the checked-in PocketCHIP
+editor's model, editing operations, validation and JSON serializer. Change
+`tools/levels/export_maps.cjs`, then run it with Node. It keeps engine-only
+stairs, floor regions, ramps and finish markers in its export overlay so the
+legacy browser editor cannot silently strip them. Add `--check` to compare
+the shipped files without writing them.
 
 ## Regression fixtures
 
@@ -44,7 +45,7 @@ directly.
 `home_showcase` is the level to boot when working on the Home theme or the
 generic architectural pieces. It is a fixture rather than shipped content, so it
 does not appear in a packaged game's menu; copy it into `levels/` (the drop-in
-directory) when you want it in Level Select:
+directory for development only) when you want it in Level Select:
 
 ```sh
 cp tests/fixtures/levels/home_showcase.json levels/
@@ -53,7 +54,7 @@ LIMINAL_LEVEL=home_showcase cargo run
 
 ## Retired shipped levels
 
-The packaged content ships only the official demo. `level_1`, the three
+Before 0.12.0 the packaged content shipped only the official demo. `level_1`, the three
 residential levels, the Office and Pool showcases, the texture diagnostic
 and the two generated asset demos (`asset_demo`, `asset_maintained`) are no
 longer bundled, along with the tests that only asserted those levels' own

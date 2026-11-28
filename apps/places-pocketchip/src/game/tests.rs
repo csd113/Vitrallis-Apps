@@ -99,6 +99,20 @@ fn test_escape_pause_toggle() {
 }
 
 #[test]
+fn escape_from_title_level_tools_returns_to_title() {
+    let mut game = Game::new(Vec3::ZERO, 0.0, Vec::new(), WalkableFloor::default());
+    for state in [
+        AppState::BuildLevel,
+        AppState::ImportLevel,
+        AppState::WhatsNew,
+    ] {
+        game.set_app_state(state);
+        game.handle_escape();
+        assert_eq!(game.app_state(), AppState::MainMenu);
+    }
+}
+
+#[test]
 fn test_paused_gameplay_does_not_move_or_turn() {
     let mut game = Game::new(
         Vec3::new(0.0, EYE_HEIGHT, 0.0),
@@ -919,4 +933,128 @@ fn test_controller_cannot_climb_a_tall_step_or_a_wall() {
         "the player stops at the wall face: {:?}",
         game.player_position
     );
+}
+
+fn has_walkable_route(level: &LevelDef) -> bool {
+    use std::collections::{HashSet, VecDeque};
+    let finish = level.finish.expect("shipped levels have a finish");
+    let settings = Settings::default();
+    let mut game = game_for(level);
+    game.set_app_state(AppState::Playing);
+    game.sim_delta_seconds = 0.25 / settings.walk_speed;
+    let input = InputState::holding(&[Control::MoveForward]);
+    let origin = game.player_position;
+    let mut seen = HashSet::from([(0_i16, 0_i16)]);
+    let mut frontier = VecDeque::from([(0_i16, 0_i16)]);
+    while let Some((x, z)) = frontier.pop_front() {
+        let world_x = f32::from(x).mul_add(0.25, origin.x);
+        let world_z = f32::from(z).mul_add(0.25, origin.z);
+        if finish.contains(world_x, world_z) {
+            return true;
+        }
+        let Some(floor) = game.floor.walk_height_at(world_x, world_z) else {
+            continue;
+        };
+        for (dx, dz, yaw) in [
+            (1_i16, 0_i16, core::f32::consts::FRAC_PI_2),
+            (-1, 0, -core::f32::consts::FRAC_PI_2),
+            (0, 1, core::f32::consts::PI),
+            (0, -1, 0.0),
+        ] {
+            let next = (x.saturating_add(dx), z.saturating_add(dz));
+            if seen.contains(&next) {
+                continue;
+            }
+            game.player_position = Vec3::new(world_x, floor + EYE_HEIGHT, world_z);
+            game.player_floor_y = floor;
+            game.player_yaw = yaw;
+            game.update_player_movement(&input, &settings);
+            let want_x = f32::from(next.0).mul_add(0.25, origin.x);
+            let want_z = f32::from(next.1).mul_add(0.25, origin.z);
+            if (want_x - game.player_position.x).abs() < 0.005
+                && (want_z - game.player_position.z).abs() < 0.005
+                && seen.insert(next)
+            {
+                frontier.push_back(next);
+            }
+        }
+    }
+    false
+}
+
+#[test]
+fn three_shipped_maps_discover_valid_spawns_spooner_man_and_walkable_finishes() {
+    let asset_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+    let shipped = asset_root.join("levels");
+    let mut manager = crate::loader::LevelManager::with_paths(
+        shipped,
+        asset_root.join("nonexistent-user-levels"),
+        asset_root.join("nonexistent-import"),
+    );
+    manager.refresh();
+    for id in [
+        "office_after_hours",
+        "home_wrong_scale",
+        "pool_closing_time",
+    ] {
+        let entry = manager
+            .entries()
+            .iter()
+            .find(|entry| entry.id == id)
+            .expect("shipped level discovered");
+        let loaded = manager.load_level(entry).expect("loadable official map");
+        let level = &loaded.level;
+        let cats: Vec<_> = level
+            .props
+            .iter()
+            .filter(|prop| prop.model == "spooner-man")
+            .collect();
+        assert_eq!(cats.len(), 3, "{id}");
+        assert!(
+            cats.iter()
+                .all(|cat| !cat.solid && level.room_iter().any(|room| room.contains(cat.x, cat.z)))
+        );
+        assert!(manager.prop_catalog().get("spooner-man").model.is_some());
+        assert!(
+            level
+                .room_iter()
+                .any(|room| room.contains(level.spawn.x, level.spawn.z))
+        );
+        assert!(
+            has_walkable_route(level),
+            "no controller route to finish in {id}"
+        );
+
+        if id == "pool_closing_time" {
+            let mut game = game_for(level);
+            game.set_app_state(AppState::Playing);
+            game.player_yaw = core::f32::consts::PI;
+            game.sim_delta_seconds = 0.1;
+            let settings = Settings::default();
+            let held = InputState::holding(&[Control::MoveForward]);
+            let mut maximum_height: f32 = 0.0;
+            for _ in 0..250 {
+                game.update_player_movement(&held, &settings);
+                maximum_height = maximum_height.max(game.player_floor_y);
+                if level.finish.is_some_and(|finish| {
+                    finish.contains(game.player_position.x, game.player_position.z)
+                }) {
+                    break;
+                }
+            }
+            assert!(
+                maximum_height > 0.99,
+                "the route did not climb the raised walkway"
+            );
+            assert!(
+                level
+                    .finish
+                    .is_some_and(|f| f.contains(game.player_position.x, game.player_position.z))
+            );
+            assert!(
+                game.player_floor_y.abs() < 0.02,
+                "the route did not descend to the finish"
+            );
+        }
+    }
 }

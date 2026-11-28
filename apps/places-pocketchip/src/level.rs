@@ -3116,6 +3116,23 @@ impl PropDef {
     }
 }
 
+/// Optional endpoint of a shipped route. Legacy levels remain free exploration.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+pub struct FinishDef {
+    pub x: f32,
+    pub z: f32,
+    pub radius: f32,
+}
+
+impl FinishDef {
+    #[must_use]
+    pub fn contains(self, x: f32, z: f32) -> bool {
+        let dx = x - self.x;
+        let dz = z - self.z;
+        dx.mul_add(dx, dz * dz) <= self.radius * self.radius
+    }
+}
+
 /// Level schema supporting both single rooms and multiple connected room
 /// sections.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -3130,6 +3147,8 @@ pub struct LevelDef {
     #[serde(default)]
     pub rooms: Vec<RoomDef>,
     pub spawn: SpawnDef,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub finish: Option<FinishDef>,
     #[serde(default)]
     pub defaults: LevelDefaults,
     #[serde(default)]

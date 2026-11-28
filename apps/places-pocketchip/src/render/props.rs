@@ -268,7 +268,7 @@ pub(super) fn resolve_prop_instances<'a>(
 
     for prop in &level.props {
         let entry = catalog.get(&prop.model);
-        let Some(model_path) = entry.model.clone() else {
+        let Some(model_path) = entry.model else {
             fallbacks.push(prop);
             continue;
         };
@@ -347,7 +347,7 @@ pub(super) fn resolve_prop_instances<'a>(
                 }
                 builders.push(builder);
                 let index = builders.len().saturating_sub(1);
-                index_by_batch.insert(key.clone(), index);
+                index_by_batch.insert(key, index);
                 index
             }
         };
