@@ -18,11 +18,59 @@ another level.
 
 ## Install and update
 
-Open App Center in Vitrallis Shell, refresh the catalog, and locate **Places**.
-Use **Install** or **Update** as offered by App Center. Keep the existing catalog
-origin and app source for an in-place update. App Center can reject a publisher
-source change even when the app ID stays the same. If the new version is not
-offered as an update, keep your existing installation.
+Places for PocketCHIP 0.12.0 is built and distributed from **csd113/Vitrallis-Apps**.
+App Center's Install and Update are available only when the catalog enables them.
+The 0.12.0 source transition is not a verified managed install or update.
+An older App Center receipt can pin the old publisher even though the app ID is
+still `io.vitrallis.liminalrust`. For those installations there is no supported
+in-place source migration in this repository. Do not edit receipts or change
+source trust to force the update. Automatic migration would require support
+from a separate App Center release.
+
+### Standalone install or migration
+
+Use a PocketCHIP-specific release archive and its `SHA256SUMS` from
+[Vitrallis-Apps Releases](https://github.com/csd113/Vitrallis-Apps/releases).
+Put both files in the same directory. From a PocketCHIP X11 terminal:
+
+```sh
+sha256sum -c SHA256SUMS
+```
+
+Only continue if the archive is reported as OK. Extract it to a new folder
+outside `~/Documents/Vitrallis/Apps`. Keep your old installation unchanged.
+
+For a fresh standalone install, use a private directory for game data:
+
+```sh
+places_data="$HOME/Documents/Places-PocketCHIP-data"
+(umask 077 && mkdir "$places_data")
+```
+
+To carry over an older managed install, quit Places first and use this
+command **instead** of the `mkdir`. It copies the old AppData into a new
+private directory, leaving the existing app and saves untouched:
+
+```sh
+places_data="$HOME/Documents/Places-PocketCHIP-data"
+places_old="$HOME/Documents/Vitrallis/AppData/io.vitrallis.liminalrust"
+[ ! -e "$places_data" ] && [ ! -L "$places_data" ] &&
+    [ -d "$places_old" ] && [ ! -L "$places_old" ] &&
+    (umask 077 && cp -R "$places_old" "$places_data" && chmod 700 "$places_data")
+```
+
+If either setup command fails, stop and pick a new directory or verify the
+original AppData path. In the extracted package directory, launch:
+
+```sh
+env -u VITRALLIS_APP_DIR -u VITRALLIS_APP_DATA_DIR \
+    LIMINAL_STATE_ROOT="$places_data" ./bin/armv7-unknown-linux-gnueabihf/app
+```
+
+A standalone install does not register with App Center. New progress is written
+to the standalone copy and is not synchronized back to the old installation.
+For future standalone versions, extract new package files to another empty
+directory and point them at the same private standalone data directory.
 
 App Center's ARMv7 launcher selects the package's
 `bin/armv7-unknown-linux-gnueabihf/app`. The launch path needs **X11**, the
@@ -49,10 +97,11 @@ absolute, private (0700), and outside the package.
    action or download the repository ZIP and open
    `apps/places-pocketchip/tools/level-editor/index.html`. No install, internet
    connection, or third-party service is needed. The LAN import page also
-   serves that same file while pairing is open.
+   serves that same file while pairing is open. Browser and map build inputs
+   are part of this package under `tools/level-editor/base/`.
 2. Use **Room** and **Wall** to make a plan. Put doors in the walls, add lights
    and props, and place the **Spawn** on open floor. Inspect both the plan and
-   the 3D preview, then use **Save** to validate and export the `.json` level.
+   the 3D preview, then choose **Check level** and **Export JSON**.
    The portable editor supports the normal plan format. It does not preserve
    stairs, ramps, raised floors or finish markers from advanced shipped maps.
 3. To transfer over a trusted Wi-Fi or LAN, choose **Import Level** on the

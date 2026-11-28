@@ -10,7 +10,7 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 APP = HERE.parents[1]
-SOURCE = APP.parents[1] / "source/places-pocketchip/level-editor"
+SOURCE = HERE / "base"
 
 
 def inline_data(name: str) -> str:

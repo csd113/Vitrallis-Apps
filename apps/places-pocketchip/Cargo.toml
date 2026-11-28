@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.100.1"
 description = "Places: a slow first-person exploration experience"
 license = "MIT"
-repository = "https://github.com/csd113/Places"
+repository = "https://github.com/csd113/Vitrallis-Apps"
 publish = false
 
 [dependencies]
@@ -21,6 +21,11 @@ serde_json = "1.0.154"
 # 9.4.2+ requires zeroize_derive and syn 2 even without encryption, while the
 # current serde_derive and wasm-bindgen graph use syn 3. Read plain deflate ZIPs.
 zip = { version = "=9.4.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[lints.rust]
+large_assignments = "deny"
+unused_allocation = "deny"
+unsafe_op_in_unsafe_fn = "deny"
 
 [lints.clippy]
 perf     = { level = "deny", priority = -1 }
@@ -49,11 +54,30 @@ dbg_macro    = "deny"
 print_stdout = "warn"
 print_stderr = "warn"
 
-large_enum_variant         = "warn"
-large_stack_arrays         = "warn"
-redundant_clone            = "warn"
-needless_pass_by_value     = "warn"
-trivially_copy_pass_by_ref = "warn"
+# Complement perf with applicable opt-in allocation, copying and memory lints.
+assigning_clones                = "deny"
+cloned_instead_of_copied         = "deny"
+collection_is_never_read        = "deny"
+expl_impl_clone_on_copy         = "deny"
+format_collect                  = "deny"
+format_push_string              = "deny"
+implicit_clone                  = "deny"
+inefficient_to_string           = "deny"
+large_enum_variant              = "deny"
+large_stack_arrays              = "deny"
+large_stack_frames              = "deny"
+large_types_passed_by_value     = "deny"
+linkedlist                      = "deny"
+needless_collect                = "deny"
+needless_pass_by_value          = "deny"
+option_as_ref_cloned            = "deny"
+rc_buffer                       = "deny"
+read_zero_byte_vec              = "deny"
+redundant_clone                 = "deny"
+transmute_undefined_repr        = "deny"
+trivially_copy_pass_by_ref      = "deny"
+unnecessary_box_returns         = "deny"
+unnecessary_join                = "deny"
 
 missing_panics_doc                 = "warn"
 missing_errors_doc                 = "warn"

@@ -249,7 +249,6 @@ pub(super) fn resolve_prop_instances<'a>(
     // Keyed by (model, cell): one drawable range per model per spatial cell.
     let mut index_by_batch: HashMap<(String, crate::spatial::CellKey), usize> = HashMap::new();
     let mut models_seen: HashSet<String> = HashSet::new();
-    let mut textures_by_model: HashMap<String, Vec<Rc<crate::loader::RawImage>>> = HashMap::new();
     // Model path -> its atlas cell, or `None` once it has been tried and
     // rejected: a model is never retried, so a full atlas or a bad image
     // degrades to the per-model path exactly once per model.
@@ -326,10 +325,7 @@ pub(super) fn resolve_prop_instances<'a>(
             }
             _ => {
                 models_seen.insert(model_path.clone());
-                let textures = textures_by_model
-                    .entry(model_path.clone())
-                    .or_insert_with(|| asset.model.textures.iter().cloned().map(Rc::new).collect())
-                    .clone();
+                let textures = asset.model.textures.clone();
                 let placement = *atlas_cells.entry(model_path.clone()).or_insert_with(|| {
                     plan_atlas_cell(
                         &mut atlas,

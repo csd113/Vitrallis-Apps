@@ -2,7 +2,7 @@
 
 // Test code: unwrap/expect, indexing, loose casts and permissive arithmetic are idiomatic in tests;
 // the production lints stay enforced everywhere else in the crate.
-#![allow(clippy::expect_used, clippy::needless_collect, clippy::panic)]
+#![allow(clippy::expect_used, clippy::panic)]
 
 use super::*;
 use crate::level::LevelDef;
@@ -257,11 +257,10 @@ fn test_recess_rims_block_from_below_but_not_from_above() {
     let level = recessed_level(-1.2);
     let aabbs = level.collision_aabbs();
     // The recess's four walls.
-    let rims: Vec<&WallAabb> = aabbs
+    let has_rim = aabbs
         .iter()
-        .filter(|aabb| (aabb.min_y + 1.2).abs() < 1e-3 && aabb.max_y.abs() < 1e-3)
-        .collect();
-    assert!(!rims.is_empty(), "a deep recess has solid walls");
+        .any(|aabb| (aabb.min_y + 1.2).abs() < 1e-3 && aabb.max_y.abs() < 1e-3);
+    assert!(has_rim, "a deep recess has solid walls");
 
     // Standing on the recess floor and walking into the rim is stopped one
     // radius short of the boundary, exactly like an authored wall.

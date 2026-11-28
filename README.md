@@ -55,9 +55,9 @@ manifest v1**. Runtime requirements and device verification vary by app; see
 | [Music](apps/music/README.md) | Browse local music, play tracks, and see song information and album artwork. |
 | [Sketch](apps/sketch/README.md) | Draw with touch or keys, undo strokes, and save lossless PNG sketches. |
 
-All eight apps are published in `apps.json` with installation enabled. In App Center,
-refresh the catalog, select an app, and choose Install or Update. Places additionally
-requires trusting its `csd113/Places` source in Details. The
+App Center offers Install or Update for eligible entries in `apps.json`.
+Places for PocketCHIP is sourced from this repository. For standalone packages
+and older Places receipts, see the [Places install guide](apps/places-pocketchip/README.md#install-and-update). The
 [October 3 device audit](docs/verification/apps-hardware-2026-10-03/README.md)
 records managed installation and lifecycle results, source repairs and remaining
 hardware limitations.
@@ -118,8 +118,7 @@ is also available for inspection.
 **Refresh** retrieves catalog metadata. The selected row offers **Install**,
 **Update**, **Repair**, or **Open**; **Remove** is a separate confirmed action.
 App Center automatically provisions missing Python requirements in an app-local
-environment. System prerequisites remain separate. All currently listed apps are
-enabled, with app-specific verification limits and prerequisites documented in
+environment. System prerequisites remain separate. Check the catalog for enablement and see the app-specific verification limits and prerequisites in
 [runtime integration](docs/runtime-integration.md).
 
 For additional repositories use **Sources → Add** with `owner/repository`.

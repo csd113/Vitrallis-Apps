@@ -221,7 +221,7 @@ impl DynamicMesh {
             vertices,
             indices: asset.model.indices.clone(),
             submeshes,
-            textures: asset.model.textures.iter().cloned().map(Rc::new).collect(),
+            textures: asset.model.textures.clone(),
             bounds,
             centre,
         })

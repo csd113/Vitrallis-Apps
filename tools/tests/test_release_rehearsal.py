@@ -28,21 +28,21 @@ class ReleaseRehearsal(unittest.TestCase):
             if creation:
                 run('git','checkout','--quiet','--detach',creation[-1]+'^')
             baseline=run('git','rev-parse','HEAD')
-            # External pins are fixture-only snapshots of identical local mirrors.
-            # Do not rely on unreachable external objects cached in the Apps repo.
+            # Normalize historical publisher pins only after comparing every
+            # file to the checkout. The fixture never needs an outside repo.
             catalog=json.loads((repo/'apps.json').read_text())
-            mappings=[]
+            normalized=False
             for entry in catalog['apps']:
                 repository=entry['source']['repository']
                 if repository!='csd113/Vitrallis-Apps':
                     self.assertEqual(entry['files'],file_rows(package_files(local_files(repo/entry['source']['path']))))
                     entry['source']['commit']=baseline
-                    option=['--source-repo',repository+'='+str(repo)]
-                    if option[1] not in mappings:mappings.extend(option)
-            if mappings:
+                    entry['source']['repository']='csd113/Vitrallis-Apps'
+                    normalized=True
+            if normalized:
                 (repo/'apps.json').write_text(json.dumps(catalog,indent=2)+'\n')
                 run('git','add','apps.json')
-                run('git','commit','--quiet','-m','Fixture external sources from verified local mirrors')
+                run('git','commit','--quiet','-m','Fixture local publisher pins for verified package bytes')
             base=run('git','rev-parse','HEAD')
             for slug in ('calculator','music','sketch','vitrallis-debug'):
                 target=repo/'apps'/slug
@@ -54,7 +54,7 @@ class ReleaseRehearsal(unittest.TestCase):
             source=run('git','rev-parse','HEAD')
             for slug in ('calculator','music','sketch','vitrallis-debug'):
                 run(sys.executable,str(ROOT/'tools/update_catalog.py'),'--repo',str(repo),'--catalog',str(repo/'apps.json'),
-                    *mappings,'--repository','csd113/Vitrallis-Apps','--commit',source,'--path','apps/'+slug,
+                    '--repository','csd113/Vitrallis-Apps','--commit',source,'--path','apps/'+slug,
                     '--description',{'calculator':'Decimal arithmetic with keyboard controls.',
                                      'music':'Browse local music, stream tracks and view album artwork.',
                                      'sketch':'Draw with touch or keys and save PNG sketches.',
@@ -82,5 +82,5 @@ class ReleaseRehearsal(unittest.TestCase):
                 '# Catalog changelog\n\n## '+max(dates)+'\n\n'+''.join(releases),1))
             run('git','add','apps.json','CHANGELOG.md')
             run('git','commit','--quiet','-m','Fixture generated catalog and release history')
-            run(sys.executable,str(ROOT/'tools/validate_catalog.py'),'--repo',str(repo),'--catalog',str(repo/'apps.json'),*mappings)
-            run(sys.executable,str(ROOT/'tools/validate_changelogs.py'),'--repo',str(repo),'--base',base,*mappings)
+            run(sys.executable,str(ROOT/'tools/validate_catalog.py'),'--repo',str(repo),'--catalog',str(repo/'apps.json'))
+            run(sys.executable,str(ROOT/'tools/validate_changelogs.py'),'--repo',str(repo),'--base',base)

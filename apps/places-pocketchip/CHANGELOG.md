@@ -19,8 +19,10 @@
 
 - Stop presenting unchanged static menus and hidden windows. Active play and live animations keep their frame pacing.
 - Keep unchanged menu vertices in the graphics buffer and narrow collision checks to nearby walls without changing movement.
-- Build with Rust 1.100.1, updated compatible dependencies, and strict app-local performance linting.
+- Share decoded prop textures between the asset cache, static batches and dynamic models rather than copying their pixel buffers on level load.
+- Build with Rust 1.100.1, updated compatible dependencies, and strict app-local performance, allocation and memory linting.
 - Use an accelerated X11 OpenGL ES 2.0-compatible Mali/Lima context on PocketCHIP, and report a clear error if SDL or the driver cannot provide it.
+- Publish the PocketCHIP package from Vitrallis-Apps, with no dependency on a desktop publisher, and document standalone migration without modifying older App Center receipts.
 
 ## 0.11.2 — 2026-10-02
 

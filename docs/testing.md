@@ -79,7 +79,7 @@ checks cannot establish PocketCHIP scanout, performance or device compatibility.
 ## Check committed release history
 
 ```sh
-python3 tools/validate_changelogs.py --source-repo "csd113/Places=/path/to/Places"
+python3 tools/validate_changelogs.py
 ```
 
 For a completed, committed feature branch, fetch the comparison branch and check
@@ -87,7 +87,7 @@ against its full commit ID:
 
 ```sh
 git fetch origin main
-python3 tools/validate_changelogs.py --source-repo "csd113/Places=/path/to/Places" --base "$(git rev-parse origin/main)"
+python3 tools/validate_changelogs.py --base "$(git rev-parse origin/main)"
 ```
 
 `--base` must be an ancestor of the checked head. If `origin/main` has advanced

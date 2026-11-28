@@ -18,6 +18,8 @@
     clippy::unwrap_used
 )]
 
+use std::rc::Rc;
+
 use super::*;
 use crate::gltf::{PropModel, PropSubmesh, PropVertex};
 use crate::materials::MaterialEmission;
@@ -205,7 +207,7 @@ fn single_quad_model(texture: Option<u16>, emission: MaterialEmission) -> PropMo
             },
         ],
         indices: vec![0, 1, 2],
-        textures: vec![solid(2, 2, [7, 7, 7, 255])],
+        textures: vec![Rc::new(solid(2, 2, [7, 7, 7, 255]))],
         submeshes: vec![PropSubmesh {
             material: 0,
             texture,
@@ -308,6 +310,14 @@ fn a_shipped_single_albedo_model_is_atlased_end_to_end() {
         .resolve("environment/office/props/models/chair.glb")
         .expect("the chair asset is cached");
     assert_eq!(batch.vertices.len(), asset.model.vertices.len());
+    assert_eq!(batch.textures.len(), asset.model.textures.len());
+    assert!(!batch.textures.is_empty());
+    for (batched, decoded) in batch.textures.iter().zip(&asset.model.textures) {
+        assert!(
+            Rc::ptr_eq(batched, decoded),
+            "reuse the decoded pixel buffer"
+        );
+    }
 }
 
 #[test]
