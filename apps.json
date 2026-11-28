@@ -397,7 +397,7 @@
       "compatibility_notes": "Standalone PocketCHIP ARMv7 hard-float Linux with glibc 2.36+, SDL2 2.32+, Mali/Lima OpenGL ES 2.0 and X11. Managed install and update are disabled pending verification; older receipts may pin the prior publisher. See the app README for a standalone migration that preserves AppData.",
       "source": {
         "repository": "csd113/Vitrallis-Apps",
-        "commit": "cc063b7cb859a5fb15dcd7d48b4563b5fa4dedee",
+        "commit": "0a6247efd884cafcf003d900a656caffc439427d",
         "path": "apps/places-pocketchip"
       },
       "files": [
@@ -418,8 +418,8 @@
         },
         {
           "path": "Cargo.toml",
-          "size": 2958,
-          "sha256": "1697078ae6156cc93c758a4f0f64db60979dd167366c25cf0286391297d0ce8b"
+          "size": 3081,
+          "sha256": "3f57cb395087ee92312b09747e619283f7c1d65cad96fae8984590753065a34a"
         },
         {
           "path": "LICENSE",
@@ -428,8 +428,8 @@
         },
         {
           "path": "README.md",
-          "size": 8112,
-          "sha256": "350b0dc690befcc405dddeac27be071b90dce049a33402df4c8a2571e9a33b33"
+          "size": 8170,
+          "sha256": "800971492945fdc3894946675bf838033366130b7efe126cbe1bb7d409112a17"
         },
         {
           "path": "RUST-STANDARD-LIBRARY-NOTICES.html.gz",
@@ -958,8 +958,8 @@
         },
         {
           "path": "bin/armv7-unknown-linux-gnueabihf/app",
-          "size": 2069724,
-          "sha256": "1dd546d07eadebb72fb6bcf710bce4815263e08c4e6d6e590d5b2b45c9c41bc8"
+          "size": 2069700,
+          "sha256": "f41b8cf5ada8b8e930a6fbeb854ac953f14178567ce9649dbf2ae1edc87aeb86"
         },
         {
           "path": "build.rs",
@@ -988,8 +988,8 @@
         },
         {
           "path": "src/architecture_audit.rs",
-          "size": 111682,
-          "sha256": "076e40580c6ff1f3390d683dc9b0bb2a24189f3232eef04b7232df394f937c31"
+          "size": 112084,
+          "sha256": "e75f8bd3a1487e13012754fa3c61d25dad6cbff9c517554f51bdbb14f1450666"
         },
         {
           "path": "src/assets.rs",
@@ -1153,8 +1153,8 @@
         },
         {
           "path": "src/lighting/lightmap/tests.rs",
-          "size": 29040,
-          "sha256": "d009a7b1677330992d71659a53ac0459985ffbecc4fabce42814a489f6c0ed54"
+          "size": 29064,
+          "sha256": "8faa036a58ec72c68b1df95ef4438baeb2c4c4eb7012e1690ce6cee67fe346c4"
         },
         {
           "path": "src/lighting/math.rs",
@@ -1168,8 +1168,8 @@
         },
         {
           "path": "src/lighting/tests.rs",
-          "size": 93444,
-          "sha256": "ed694676e13d2b25a721e1be67813ce6774f6701d5f35085c4546139fd2a2818"
+          "size": 93437,
+          "sha256": "d038ede43a45958fd6c4a22e22925e84e134bab1bfb534670296f0377dda0049"
         },
         {
           "path": "src/lighting/tuning.rs",
@@ -1178,13 +1178,13 @@
         },
         {
           "path": "src/lighting/visibility.rs",
-          "size": 111105,
-          "sha256": "43f52cc1a725a711d37925e56d3345615a308f616547c9286bf188e4468afdcd"
+          "size": 111156,
+          "sha256": "7955fc727bdf8e9e0e9dad4aaccd11b83619bdc40532483685ea3218c88df4e2"
         },
         {
           "path": "src/lighting_audit.rs",
-          "size": 58225,
-          "sha256": "968e296e4a75fb6090c1e189bd6ceb4e12686a26d8efe27a0c7281ec2b67e24d"
+          "size": 58218,
+          "sha256": "58790b2fb7a3efb3583f267708f498d9b3eb97c7a6ac4daa73086d83d62a661a"
         },
         {
           "path": "src/lighting_audit_cases.rs",
@@ -1193,8 +1193,8 @@
         },
         {
           "path": "src/lighting_isolation.rs",
-          "size": 19262,
-          "sha256": "f4aa6970160e940cac418868674b9afce79f1dac8cddba73f7acda48a9d4f80a"
+          "size": 19203,
+          "sha256": "c9c41be3a09470cdb6ee08f7a8eca9a14751da82550629129b9a5f21ccf0f1f7"
         },
         {
           "path": "src/lighting_leak_audit.rs",
@@ -1223,8 +1223,8 @@
         },
         {
           "path": "src/loader/tests.rs",
-          "size": 80232,
-          "sha256": "6987458066071533c788ce350130a627d1ef89cd746782a63ca533ab1600fc21"
+          "size": 80187,
+          "sha256": "609bdff0834ac4a0dab6750493f0df90f1b5f5e32701d0f32f13073b06ef7d71"
         },
         {
           "path": "src/logging.rs",
@@ -1293,8 +1293,8 @@
         },
         {
           "path": "src/materials/tests.rs",
-          "size": 57344,
-          "sha256": "02e1378fef7f0caed892cd3508a8abab3b4fba618027efb5faef505997257616"
+          "size": 57307,
+          "sha256": "ff0b7287e86ab00a58ee171f8e01a06a946c915eb0de1bd8aa8d72386d709498"
         },
         {
           "path": "src/perf.rs",
@@ -1408,8 +1408,8 @@
         },
         {
           "path": "src/render/tests.rs",
-          "size": 252330,
-          "sha256": "b3f6e27f5575873224ebacf37df1cbe8521a65a7bd1e724f1f02f8fa5edca989"
+          "size": 252234,
+          "sha256": "e3637e435a3c629bceb3e40f55129d1348dee172d7ba54ae6102a4796f6ccf89"
         },
         {
           "path": "src/render/view.rs",
@@ -1438,8 +1438,8 @@
         },
         {
           "path": "src/surface_audit.rs",
-          "size": 52018,
-          "sha256": "b5687ecd8d52bb7e28ebfec1f2dffb2646c6eca06f0f88bf3ea04d20bbb046bf"
+          "size": 52086,
+          "sha256": "2a72062dbe706d7a98e71bee029cb1cba8d158de6f6d7c491301e50bfe6b1c7f"
         },
         {
           "path": "src/test_support.rs",
@@ -1453,8 +1453,8 @@
         },
         {
           "path": "src/ui/level_tools.rs",
-          "size": 8985,
-          "sha256": "6272b94c714bab4100d728321b570250dbf7784b762a8b9570539648f2211d50"
+          "size": 8948,
+          "sha256": "fc9568df008dff0f4edc0bc8bf7316d85a8ee5204d34a61a61818cd3d10bf159"
         },
         {
           "path": "tools/assets/validate.py",
