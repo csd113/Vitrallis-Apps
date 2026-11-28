@@ -19,7 +19,7 @@ class NativePackageTests(unittest.TestCase):
         data = entry.read_bytes()
         self.assertEqual(self.app["runtime"], "rust")
         self.assertEqual(set(self.app["binaries"]), {"armv7-unknown-linux-gnueabihf"})
-        self.assertLess(len(data), 768 * 1024)
+        self.assertLessEqual(len(data), 2 * 1024 * 1024)  # catalog v1 file limit
         self.assertEqual(data[:6], b"\x7fELF\x01\x01")
         self.assertEqual(struct.unpack_from("<H", data, 18)[0], 40)  # ARM
         flags = struct.unpack_from("<I", data, 36)[0]

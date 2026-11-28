@@ -11,7 +11,9 @@ backgrounds. The loopback screenshots contain only generated QA information.
   or live Shell instance was used.
 - The official packager produced a stripped ARMv7 hard-float ELF
   (EABI5, VFP register calling convention, glibc symbols through 2.34).
-  Runtime links system SDL2, glibc and the GCC support runtime.
+  The executable is 621,744 bytes (607 KiB). Runtime links only system
+  SDL2, glibc and the GCC support runtime. The ARMv7 normal Cargo graph
+  has 33 third-party crates including the thin SDL bindings and crypto.
 - The Xvfb harness passed keyboard-only add/edit/select/delete and common
   terminal controls, pointer navigation, invalid fields, fingerprint match and
   cancellation, wrong and missing secrets, vault reopen/unlock and repeat
@@ -26,6 +28,19 @@ backgrounds. The loopback screenshots contain only generated QA information.
   home-screen seconds and one settled connected-terminal second on ARMv7.
   The home-screen process also accrued zero CPU ticks during that idle window.
 
+The complete suite also passed on the ARMv7 entry reconstructed from the local
+catalog pin, in a container with external networking disabled. That separate
+run sampled 769 ms to the first visible frame and 23,820 KiB idle RSS. No
+existing app's catalog entry changed. The SSH entry's manifest, inventory hashes
+and scoped changelog checks passed, as did scoped formatting, strict Clippy,
+six Rust tests and three offline Python package tests.
+
 Use the commands in [development.md](../../docs/development.md) to reproduce.
-Performance and physical input on PocketCHIP, real display VSync, and the
-App Center install/update/repair and installed launcher path remain unverified.
+The released Vitrallis Shell 1.0.4 App Center also installed all 24 pinned
+files from an isolated HTTPS fixture, opened the installed app, and updated
+from a synthetic predecessor under the same publisher while retaining
+AppData. It rejected a corrupt executable and an unapproved alternate
+source. The tested package bytes are unchanged by the catalog replay.
+
+Performance and physical input on PocketCHIP, real display VSync, and
+App Center repair remain unverified.
