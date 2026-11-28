@@ -311,7 +311,7 @@ fn a_shipped_single_albedo_model_is_atlased_end_to_end() {
         .expect("the chair asset is cached");
     assert_eq!(batch.vertices.len(), asset.model.vertices.len());
     assert_eq!(batch.textures.len(), asset.model.textures.len());
-    assert!(!batch.textures.is_empty());
+    assert_eq!(batch.textures.len(), 1, "the shipped chair has one texture");
     for (batched, decoded) in batch.textures.iter().zip(&asset.model.textures) {
         assert!(
             Rc::ptr_eq(batched, decoded),
