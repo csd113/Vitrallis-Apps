@@ -8,6 +8,10 @@ use crate::{game::AppState, render::Vertex};
 const NOTES: &str = include_str!(concat!(env!("OUT_DIR"), "/release-notes.txt"));
 const NOTES_VISIBLE: usize = 13;
 const EDITOR_LINK: &str = "github.com/csd113/Vitrallis-Apps/releases";
+const BUILD_GUIDE_LEFT: f32 = 34.0;
+const BUILD_LINK_SCALE: f32 = 0.8;
+const QR_RIGHT: f32 = 441.0;
+const QR_MAX_WIDTH: f32 = 140.0;
 const ACCENT: [f32; 3] = [0.98, 0.91, 0.54];
 const PAPER: [f32; 3] = [0.89, 0.91, 0.84];
 const DIM: [f32; 3] = [0.65, 0.76, 0.68];
@@ -165,12 +169,12 @@ fn qr(vertices: &mut Vec<Vertex>, content: &str) {
     let Ok(side) = u16::try_from(code.width().saturating_add(8)) else {
         return;
     };
-    let module = (140.0 / f32::from(side)).floor();
+    let module = (QR_MAX_WIDTH / f32::from(side)).floor();
     if module < 2.0 {
         return;
     }
     let extent = module * f32::from(side);
-    let x0 = 441.0 - extent;
+    let x0 = QR_RIGHT - extent;
     let y0 = 66.0;
     add_rect(vertices, x0, y0, x0 + extent, y0 + extent, [1.0; 3]);
     for (row, pixels) in code.to_colors().chunks(code.width()).enumerate() {
@@ -186,7 +190,14 @@ fn qr(vertices: &mut Vec<Vertex>, content: &str) {
 
 fn build_geometry(vertices: &mut Vec<Vertex>) {
     panel(vertices, "Build Level");
-    draw_text(vertices, EDITOR_LINK, 34.0, 66.0, 0.95, ACCENT);
+    draw_text(
+        vertices,
+        EDITOR_LINK,
+        BUILD_GUIDE_LEFT,
+        66.0,
+        BUILD_LINK_SCALE,
+        ACCENT,
+    );
     for (i, line) in [
         "On a phone or computer:",
         "1. Download the level editor HTML.",
@@ -271,6 +282,14 @@ pub(super) fn geometry(vertices: &mut Vec<Vertex>, state: AppState, ui: &super::
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn build_link_leaves_room_for_the_qr_quiet_zone() {
+        assert!(
+            BUILD_GUIDE_LEFT + text_width(EDITOR_LINK, BUILD_LINK_SCALE) < QR_RIGHT - QR_MAX_WIDTH
+        );
+        assert!(QrCode::new(format!("https://{EDITOR_LINK}")).is_ok());
+    }
 
     #[test]
     fn notes_start_with_current_version_scroll_and_fit_at_every_offset() {
