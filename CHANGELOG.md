@@ -8,6 +8,10 @@ use America/Vancouver time. App IDs remain stable; each app ships its own
 and place new records in the newest date section. See the
 [changelog policy](docs/changelog-policy.md) for the required submission format.
 
+## 2026-11-27
+
+- Updated `io.vitrallis.liminalrust` `0.12.0`: Add three PocketCHIP levels, an offline editor and local import, enforce accelerated GLES2, and ship a standalone package from Vitrallis-Apps. Enable a fresh App Center install from Vitrallis-Apps. Older source-pinned installations use the standalone migration unless App Center offers a supported update. [App release notes](apps/places-pocketchip/CHANGELOG.md).
+
 ## 2026-10-03
 
 - Updated `io.vitrallis.music` `0.1.1`: Extend cancellable metadata probing, defer startup pause through empty Linux exec transitions until owned-child cleanup is armed, and read Vorbis stream tags.

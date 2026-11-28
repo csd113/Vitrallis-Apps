@@ -2,9 +2,7 @@ use std::time::Instant;
 
 use glam::{Vec2, Vec3};
 
-use crate::collision::{
-    PLAYER_RADIUS, PLAYER_STEP_HEIGHT, STEP_EPS, WallAabb, resolve_player_collision,
-};
+use crate::collision::{CollisionIndex, PLAYER_RADIUS, PLAYER_STEP_HEIGHT, STEP_EPS, WallAabb};
 use crate::input::{Control, InputState};
 use crate::level::{LevelDef, LevelSurfaces, WalkableFloor};
 use crate::settings::Settings;
@@ -34,6 +32,9 @@ const fn clamp_sim_delta(delta: f32) -> f32 {
 pub enum AppState {
     MainMenu,
     LevelSelect,
+    BuildLevel,
+    ImportLevel,
+    WhatsNew,
     Settings,
     Playing,
     Paused,
@@ -83,7 +84,8 @@ pub struct Game {
     pub player_floor_y: f32,
     pub player_yaw: f32,
     pub player_pitch: f32,
-    pub walls: Vec<WallAabb>,
+    walls: Vec<WallAabb>,
+    collision_index: CollisionIndex,
     /// The level's walkable floor surfaces (rooms + local floor regions).
     pub floor: WalkableFloor,
 }
@@ -118,6 +120,7 @@ impl Game {
             player_position: spawn_pos,
             player_yaw: spawn_yaw.rem_euclid(TWO_PI),
             player_pitch: 0.0,
+            collision_index: CollisionIndex::new(&walls),
             walls,
             floor,
         }
@@ -156,12 +159,18 @@ impl Game {
         walls: Vec<WallAabb>,
         floor: WalkableFloor,
     ) {
+        self.reset_player_pose(spawn_pos, spawn_yaw);
+        self.collision_index = CollisionIndex::new(&walls);
+        self.walls = walls;
+        self.floor = floor;
+    }
+
+    /// Repositions the player in the same level without rebuilding collision.
+    pub fn reset_player_pose(&mut self, spawn_pos: Vec3, spawn_yaw: f32) {
         self.player_floor_y = spawn_pos.y - EYE_HEIGHT;
         self.player_position = spawn_pos;
         self.player_yaw = spawn_yaw.rem_euclid(TWO_PI);
         self.player_pitch = 0.0;
-        self.walls = walls;
-        self.floor = floor;
         self.last_frame_time = Instant::now();
         self.delta_seconds = 0.0;
         self.sim_delta_seconds = 0.0;
@@ -176,7 +185,11 @@ impl Game {
             AppState::Paused => {
                 self.set_app_state(AppState::Playing);
             }
-            AppState::LevelSelect | AppState::Settings => {
+            AppState::LevelSelect
+            | AppState::Settings
+            | AppState::BuildLevel
+            | AppState::ImportLevel
+            | AppState::WhatsNew => {
                 self.set_app_state(AppState::MainMenu);
             }
             AppState::MainMenu => {}
@@ -222,6 +235,7 @@ impl Game {
 
     /// Sets the collision walls for the current level.
     pub fn set_walls(&mut self, walls: Vec<WallAabb>) {
+        self.collision_index = CollisionIndex::new(&walls);
         self.walls = walls;
     }
 
@@ -322,9 +336,8 @@ impl Game {
             // by `PLAYER_STEP_HEIGHT` and its tread by `MIN_STAIR_TREAD_M`, so
             // every legal slope and flight is climbable at any frame rate.
             for _ in 0..steps {
-                let candidate = resolve_player_collision(
+                let candidate = self.collision_index.resolve(
                     Vec2::new(current_pos.x + step_delta.x, current_pos.y + step_delta.z),
-                    PLAYER_RADIUS,
                     current_floor,
                     &self.walls,
                 );

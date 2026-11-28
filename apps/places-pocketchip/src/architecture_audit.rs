@@ -20,7 +20,6 @@
     clippy::float_cmp,
     clippy::indexing_slicing,
     clippy::panic,
-    clippy::suboptimal_flops,
     clippy::too_many_lines,
     clippy::unwrap_used
 )]
@@ -92,17 +91,20 @@ fn triangle_area(points: [[f32; 3]; 3]) -> f32 {
         points[2][2] - points[0][2],
     ];
     let cross = [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
+        a[2].mul_add(-b[1], a[1] * b[2]),
+        a[0].mul_add(-b[2], a[2] * b[0]),
+        a[1].mul_add(-b[0], a[0] * b[1]),
     ];
-    (cross[0] * cross[0] + cross[1] * cross[1] + cross[2] * cross[2]).sqrt() * 0.5
+    cross[2]
+        .mul_add(cross[2], cross[1].mul_add(cross[1], cross[0] * cross[0]))
+        .sqrt()
+        * 0.5
 }
 
 fn uv_triangle_area(uv: [[f32; 2]; 3]) -> f32 {
     let a = [uv[1][0] - uv[0][0], uv[1][1] - uv[0][1]];
     let b = [uv[2][0] - uv[0][0], uv[2][1] - uv[0][1]];
-    (a[0] * b[1] - a[1] * b[0]).abs() * 0.5
+    a[1].mul_add(-b[0], a[0] * b[1]).abs() * 0.5
 }
 
 // ---------------------------------------------------------------------------
@@ -220,7 +222,7 @@ fn test_archway_openings_transmit_light() {
 /// with a ramp, a flight, a column, a knee wall, an archway, a rail, a
 /// threshold and two baseboards, plus a fixture every third cell.
 fn architecture_stress_level_for(grid: usize) -> LevelDef {
-    let extent = grid as f32 * 7.0 + 2.0;
+    let extent = (grid as f32).mul_add(7.0, 2.0);
     let mut json = String::from(
         r#"{
             "format_version": 1,
@@ -239,8 +241,8 @@ fn architecture_stress_level_for(grid: usize) -> LevelDef {
     let mut arrays = [String::new(), String::new(), String::new(), String::new()];
     for cz in 0..grid {
         for cx in 0..grid {
-            let ox = cx as f32 * 7.0 + 1.0;
-            let oz = cz as f32 * 7.0 + 1.0;
+            let ox = (cx as f32).mul_add(7.0, 1.0);
+            let oz = (cz as f32).mul_add(7.0, 1.0);
             let index = cx + cz * grid;
             if index > 0 {
                 json.push(',');
@@ -302,8 +304,8 @@ fn architecture_stress_level_for(grid: usize) -> LevelDef {
     let mut lights = String::new();
     for cz in 0..grid {
         for cx in 0..grid {
-            let ox = cx as f32 * 7.0 + 1.0;
-            let oz = cz as f32 * 7.0 + 1.0;
+            let ox = (cx as f32).mul_add(7.0, 1.0);
+            let oz = (cz as f32).mul_add(7.0, 1.0);
             let index = cx + cz * grid;
             if index > 0 {
                 rails.push(',');
@@ -587,13 +589,17 @@ fn test_rotated_trim_keeps_its_length_and_plane() {
             if triangle.material == threshold_material && normal[1] > 0.99 {
                 threshold_top += triangle.world_area;
             }
-            let across_facing = (normal[0] * ax + normal[2] * az).abs() > 0.99;
+            let across_facing = normal[2].mul_add(az, normal[0] * ax).abs() > 0.99;
             if triangle.material == baseboard_material && across_facing {
                 baseboard_front += triangle.world_area;
             }
         }
         assert!(
-            (threshold_top - threshold.length * threshold.thickness()).abs() < 1.0e-3,
+            threshold
+                .length
+                .mul_add(-threshold.thickness(), threshold_top)
+                .abs()
+                < 1.0e-3,
             "angle {angle}: threshold top covers {threshold_top}"
         );
         let expected_front = board.length * board.height();
@@ -616,11 +622,13 @@ fn triangle_normal(points: [[f32; 3]; 3]) -> [f32; 3] {
         points[2][2] - points[0][2],
     ];
     let cross = [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
+        a[2].mul_add(-b[1], a[1] * b[2]),
+        a[0].mul_add(-b[2], a[2] * b[0]),
+        a[1].mul_add(-b[0], a[0] * b[1]),
     ];
-    let length = (cross[0] * cross[0] + cross[1] * cross[1] + cross[2] * cross[2]).sqrt();
+    let length = cross[2]
+        .mul_add(cross[2], cross[1].mul_add(cross[1], cross[0] * cross[0]))
+        .sqrt();
     if length <= 1.0e-12 {
         return [0.0, 0.0, 0.0];
     }
@@ -764,10 +772,14 @@ fn test_cased_archway_never_shares_a_plane_with_its_wall() {
                 if !same_plane {
                     continue;
                 }
-                let offset =
-                    na[0] * a.points[0][0] + na[1] * a.points[0][1] + na[2] * a.points[0][2];
-                let other =
-                    nb[0] * b.points[0][0] + nb[1] * b.points[0][1] + nb[2] * b.points[0][2];
+                let offset = na[2].mul_add(
+                    a.points[0][2],
+                    na[1].mul_add(a.points[0][1], na[0] * a.points[0][0]),
+                );
+                let other = nb[2].mul_add(
+                    b.points[0][2],
+                    nb[1].mul_add(b.points[0][1], nb[0] * b.points[0][0]),
+                );
                 assert!(
                     (offset - other).abs() > 1.0e-4,
                     "wall depth {wall_depth}: two materials share a plane at {offset}"
@@ -898,11 +910,11 @@ fn test_half_wall_caps_and_end_materials() {
         }
     }
     assert!(
-        (cap_area - 2.0 * 0.2).abs() < 1.0e-3,
+        2.0f32.mul_add(-0.2, cap_area).abs() < 1.0e-3,
         "only the below-ceiling wall caps: {cap_area}"
     );
     assert!(
-        (end_area - (2.0 * 0.2 * 2.0 + 2.0 * 0.2 * 0.9)).abs() < 1.0e-3,
+        (end_area - f32::mul_add(2.0 * 0.2, 0.9, 2.0 * 0.2 * 2.0)).abs() < 1.0e-3,
         "the end material covers both short ends of both walls: {end_area}"
     );
 }
@@ -965,11 +977,11 @@ fn test_z_axis_and_floating_box_caps_face_out_of_their_solid() {
         }
     }
     assert!(
-        (top_area - 0.2 * 2.0).abs() < 1.0e-3,
+        0.2f32.mul_add(-2.0, top_area).abs() < 1.0e-3,
         "the Z-axis box's top cap must face up: {top_area}"
     );
     assert!(
-        (bottom_area - 0.2 * 2.0).abs() < 1.0e-3,
+        0.2f32.mul_add(-2.0, bottom_area).abs() < 1.0e-3,
         "the floating box's underside must face down: {bottom_area}"
     );
 }
@@ -1029,7 +1041,7 @@ fn test_guardrail_follows_a_stair_flight_as_a_handrail() {
     for sample in 0..=40 {
         let fraction = sample as f32 / 40.0;
         let (x, z) = rail.point_at(fraction, 0.0);
-        let nosing = 0.3 + 0.5 * (x - 3.0);
+        let nosing = 0.5f32.mul_add(x - 3.0, 0.3);
         let rail_top = rail.base_y_at(&surfaces, fraction) + rail.height();
         assert!(
             (rail_top - nosing - rail.height()).abs() < 1.0e-3,
@@ -1857,7 +1869,7 @@ fn test_walkable_floor_matches_surface_atlas_around_ramp_and_region_edges() {
     let stair = &level.stairs[0];
     let (sx0, sx1, sz0, _sz1) = stair.bounds();
     for step in 0..=stair.step_count() {
-        let boundary = sz0 + stair.tread_depth() * step as f32;
+        let boundary = stair.tread_depth().mul_add(step as f32, sz0);
         for x in [sx0, f32::midpoint(sx0, sx1), sx1] {
             probes.push((x, boundary));
             probes.push((x, boundary - 1e-5));
@@ -1998,7 +2010,7 @@ fn test_ramp_sweep_is_monotone_in_every_orientation() {
                 (atlas - walk).abs() < 1e-5,
                 "case {index}: atlas {atlas} vs walkable {walk} at ({px}, {pz})"
             );
-            let expected = offset_y + rise * fraction;
+            let expected = f32::mul_add(rise, fraction, offset_y);
             assert!(
                 (walk - expected).abs() < 1e-4,
                 "case {index}: ramp height {walk} is not the documented {expected} at fraction {fraction}"
@@ -2048,7 +2060,7 @@ fn test_stair_sweep_steps_exactly_once_per_tread() {
         assert_eq!(piece.step_count(), steps);
         for step in 0..steps {
             let (start, end) = piece.tread_span(step);
-            let expected = offset_y + piece.riser_height() * (step + 1) as f32;
+            let expected = piece.riser_height().mul_add((step + 1) as f32, offset_y);
             for at in [start + 1e-4, f32::midpoint(start, end), end - 1e-4] {
                 let (px, pz) = match axis {
                     WallAxis::X => (at, f32::midpoint(bounds.2, bounds.3)),
@@ -2503,7 +2515,7 @@ fn test_archway_soffit_shading_follows_the_segment_slope() {
                 );
             }
             assert!(
-                (first - tint[0] * 0.85).abs() <= 1.0e-3,
+                tint[0].mul_add(-0.85, first).abs() <= 1.0e-3,
                 "a flat lintel's soffit takes the horizontal down shade, got {first} (tint {})",
                 tint[0]
             );
@@ -2674,16 +2686,16 @@ fn test_stair_faces_wind_out_of_their_solid_on_both_axes() {
             }
         }
         assert!(
-            (tread - along * across).abs() < 1.0e-3,
+            f32::mul_add(along, -across, tread).abs() < 1.0e-3,
             "the treads cover the footprint exactly ({axis:?}): {tread} n={n_tread}"
         );
         assert!(
-            (riser - across * rise).abs() < 1.0e-3,
+            f32::mul_add(across, -rise, riser).abs() < 1.0e-3,
             "the risers face back down the flight ({axis:?}): {riser} n={n_riser} \
              authored steps={authored_steps} rise={authored_rise}"
         );
         assert!(
-            (landing - across * rise).abs() < 1.0e-3,
+            f32::mul_add(across, -rise, landing).abs() < 1.0e-3,
             "the head landing faces forward ({axis:?}): {landing} n={n_landing}"
         );
         assert!(

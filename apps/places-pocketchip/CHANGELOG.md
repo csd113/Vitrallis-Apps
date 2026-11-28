@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.12.0 — 2026-11-27
+
+### New places
+
+- Find a way out of Office After Hours, a Backrooms maze with shortcut passages, a vending bay and an oversized conference table.
+- Visit The House That Shrunk, where a miniature kitchen opens onto a giant living room and a laundry detour.
+- Explore Closing Time at the Pool by crossing a raised walkway, stepping beside the flooded tiles and finding an unexpected utility room.
+- Look for three different Spooner-Man sightings in every new map, and reach the marked endpoint to finish.
+
+### Level tools
+
+- Open Build Level for the offline editor, with a phone-friendly plan, keyboard and touch tools, browser draft recovery, and clear JSON checks.
+- Open Import Level to pair with a phone or computer on your local network. The temporary upload closes after one valid level, cancellation or timeout.
+- Read release notes offline in What's New. Use W and S to scroll and Escape to go back.
+
+### PocketCHIP runtime
+
+- Stop presenting unchanged static menus and hidden windows. Active play and live animations keep their frame pacing.
+- Keep unchanged menu vertices in the graphics buffer and narrow collision checks to nearby walls without changing movement.
+- Share decoded prop textures between the asset cache, static batches and dynamic models rather than copying their pixel buffers on level load.
+- Build with Rust 1.100.1, updated compatible dependencies, and strict app-local performance, allocation and memory linting.
+- Use an accelerated X11 OpenGL ES 2.0-compatible Mali/Lima context on PocketCHIP, and report a clear error if SDL or the driver cannot provide it.
+- Publish the PocketCHIP package from Vitrallis-Apps, with no dependency on a desktop publisher, and document standalone migration without modifying older App Center receipts.
+
 ## 0.11.2 — 2026-10-02
 
 - Keep settings, saves and generated lighting state in private Shell-provided AppData instead of the replaceable package.

@@ -313,7 +313,11 @@ fn synthetic_model(triangles: usize, textures: &[(u32, u32)]) -> PropModel {
         textures: textures
             .iter()
             .map(|&(width, height)| {
-                RawImage::new(width, height, vec![0u8; rgba_bytes(width, height)])
+                Rc::new(RawImage::new(
+                    width,
+                    height,
+                    vec![0u8; rgba_bytes(width, height)],
+                ))
             })
             .collect(),
         submeshes: vec![PropSubmesh {

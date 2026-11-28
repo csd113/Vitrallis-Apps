@@ -1618,6 +1618,7 @@ fn empty_level() -> LevelDef {
         decals: Vec::new(),
         ceiling_lights: Vec::new(),
         props: Vec::new(),
+        finish: None,
         animated_emissions: Vec::new(),
     }
 }

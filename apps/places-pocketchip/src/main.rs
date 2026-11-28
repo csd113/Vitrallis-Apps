@@ -7,7 +7,9 @@ pub mod display;
 pub mod font;
 pub mod game;
 pub mod gltf;
+mod graphics_backend;
 pub mod input;
+mod lan_import;
 pub mod level;
 pub mod lighting;
 #[cfg(test)]
@@ -29,6 +31,7 @@ pub mod logging;
 pub mod materials;
 pub mod perf;
 mod persistence;
+mod presentation;
 pub mod props;
 pub mod quality;
 pub mod render;
@@ -48,15 +51,17 @@ use std::time::Instant;
 use glam::Vec3;
 use sdl2::event::Event;
 use sdl2::keyboard::Keycode;
-use sdl2::video::{FullscreenType, Window};
+use sdl2::video::{FullscreenType, GLContext, Window};
 use sdl2::{EventPump, Sdl, VideoSubsystem};
 
 use bench::Bench;
 use display::DisplayStatus;
 use game::{AppState, Game};
 use input::{InputHandler, MenuNavEvent, keycode_to_str};
+use lan_import::{ImportEvent, ImportSession};
 use level::WalkableFloor;
 use perf::PerfOverlay;
+use presentation::{FrameKey, PresentMode, PresentSchedule};
 use render::{DrawableSize, Renderer, Vertex};
 use settings::{Settings, WindowMode};
 use ui::{SettingsAction, SettingsPage, UiGeometryCache, UiState, activate_settings_item};
@@ -66,8 +71,7 @@ const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// How often `LIMINAL_STATE_LOG` records the player state, in frames.
 const STATE_LOG_INTERVAL: u64 = 5;
 
-/// Items in the fixed main menu: Level Select, Settings, Exit.
-const MAIN_MENU_ITEM_COUNT: usize = 3;
+const MAIN_MENU_ITEM_COUNT: usize = ui::MAIN_MENU_ITEMS.len();
 
 /// Items in the fixed pause menu: Resume, Settings, Return to Main Menu.
 const PAUSE_MENU_ITEM_COUNT: usize = 3;
@@ -208,6 +212,9 @@ fn configure_gl_attributes(video: &VideoSubsystem, gles: bool) {
     let attr = video.gl_attr();
     attr.set_double_buffer(true);
     attr.set_depth_size(24);
+    if graphics_backend::POCKETCHIP_BUILD {
+        attr.set_accelerated_visual(true);
+    }
     if gles {
         attr.set_context_profile(sdl2::video::GLProfile::GLES);
         attr.set_context_version(2, 0);
@@ -343,13 +350,10 @@ fn usable_display_bounds(video: &VideoSubsystem, display_index: i32) -> (u32, u3
 /// A size that had to be reduced to fit is adopted back into `settings` (and
 /// therefore persisted and shown in Display), so the menu and the window never
 /// disagree.
-fn create_window(video: &VideoSubsystem, settings: &mut Settings) -> Result<Window, String> {
-    // Configure the framebuffer/context attributes *before* the OpenGL window
-    // is created. On Linux/EGL (PocketCHIP) the visual (depth buffer, double
-    // buffering) is chosen at window creation, so setting these afterwards
-    // would have no effect.
-    configure_gl_attributes(video, true);
-
+fn create_window(
+    video: &VideoSubsystem,
+    settings: &mut Settings,
+) -> Result<(Window, GLContext), String> {
     let requested = settings.window_size();
     let usable = usable_display_bounds(video, 0);
     let (width, height) = display::fit_window_to_bounds(requested, usable);
@@ -363,7 +367,10 @@ fn create_window(video: &VideoSubsystem, settings: &mut Settings) -> Result<Wind
         ));
     }
 
-    let build_window = || {
+    // SDL chooses the framebuffer when it creates the window. Recreate both
+    // the window and context for any desktop fallback, never just the context.
+    let build_window = |gles| {
+        configure_gl_attributes(video, gles);
         let mut builder = video.window("Places", width, height);
         builder
             .position_centered()
@@ -373,13 +380,27 @@ fn create_window(video: &VideoSubsystem, settings: &mut Settings) -> Result<Wind
         if settings.window_mode() == WindowMode::Fullscreen {
             builder.fullscreen_desktop();
         }
-        builder.build()
+        let window = builder.build().map_err(|error| error.to_string())?;
+        let context = window.gl_create_context()?;
+        window.gl_make_current(&context)?;
+        Ok::<_, String>((window, context))
     };
-    let window = if let Ok(window) = build_window() {
-        window
-    } else {
-        configure_gl_attributes(video, false);
-        build_window().map_err(|e| format!("Failed to create window: {e}"))?
+    let (window, context) = match build_window(true) {
+        Ok(display) => display,
+        Err(error) if graphics_backend::POCKETCHIP_BUILD => {
+            return Err(graphics_backend::pocketchip_error(&format!(
+                "SDL {} could not open an accelerated GLES context: {error}",
+                video.current_video_driver()
+            )));
+        }
+        Err(gles_error) => {
+            logging::warn(format!(
+                "[gl] GLES unavailable ({gles_error}); trying desktop OpenGL 2.1"
+            ));
+            build_window(false).map_err(|error| {
+                format!("Failed to create desktop OpenGL window/context: {error}")
+            })?
+        }
     };
 
     let actual = window.size();
@@ -390,15 +411,22 @@ fn create_window(video: &VideoSubsystem, settings: &mut Settings) -> Result<Wind
     {
         settings.adopt_window_size(actual.0, actual.1);
     }
-    Ok(window)
+    Ok((window, context))
 }
 
 /// Creates the SDL video subsystem and the game window.
-fn create_sdl_and_window(settings: &mut Settings) -> Result<(Sdl, VideoSubsystem, Window), String> {
+fn create_sdl_and_window(
+    settings: &mut Settings,
+) -> Result<(Sdl, VideoSubsystem, Window, GLContext), String> {
+    graphics_backend::configure_sdl_video()?;
     let sdl_context = sdl2::init().map_err(|e| format!("Failed to init SDL2: {e}"))?;
-    let video_subsystem = sdl_context
-        .video()
-        .map_err(|e| format!("Failed to init video subsystem: {e}"))?;
+    let video_subsystem = sdl_context.video().map_err(|e| {
+        if graphics_backend::POCKETCHIP_BUILD {
+            graphics_backend::pocketchip_error(&format!("SDL could not open X11: {e}"))
+        } else {
+            format!("Failed to init video subsystem: {e}")
+        }
+    })?;
 
     // SDL enables Unicode text input (and therefore the platform IME) implicitly
     // as soon as the video subsystem starts. This game only consumes raw key
@@ -406,8 +434,8 @@ fn create_sdl_and_window(settings: &mut Settings) -> Result<(Sdl, VideoSubsystem
     // that engages InputMethodKit (`interpretKeyEvents` on SDL's text responder).
     video_subsystem.text_input().stop();
 
-    let window = create_window(&video_subsystem, settings)?;
-    Ok((sdl_context, video_subsystem, window))
+    let (window, context) = create_window(&video_subsystem, settings)?;
+    Ok((sdl_context, video_subsystem, window, context))
 }
 
 /// Logs one startup line for the asset catalog: how many logical assets it
@@ -458,11 +486,12 @@ fn spawn_level_demonstration(renderer: &mut Renderer, loaded: &loader::LoadedLev
 fn create_renderer(
     window: &Window,
     video_subsystem: &VideoSubsystem,
+    context: GLContext,
     level: &loader::LoadedLevel,
     settings: &Settings,
     bench: &Bench,
 ) -> Result<Renderer, String> {
-    let mut renderer = Renderer::new(window, video_subsystem)
+    let mut renderer = Renderer::new(window, video_subsystem, context)
         .map_err(|e| format!("Failed to initialize renderer: {e}"))?;
     // The quality profile decides how large a texture may reach the GPU, and
     // the lightmap mode is a build-time choice, so both are applied before the
@@ -585,12 +614,7 @@ fn apply_spawn_override(
     };
     *spawn_pos = Vec3::new(x, eye_y, z);
     *spawn_yaw = yaw.to_radians();
-    game.reset_level(
-        *spawn_pos,
-        *spawn_yaw,
-        game.walls.clone(),
-        game.floor.clone(),
-    );
+    game.reset_player_pose(*spawn_pos, *spawn_yaw);
 }
 
 /// Boots straight into the level named by `LIMINAL_LEVEL`.
@@ -753,6 +777,9 @@ struct FrameLoop<'a> {
     /// Last `(window_w, window_h, drawable_w, drawable_h)` pair logged, so a
     /// HiDPI/backing-scale change is reported exactly once.
     last_logged_window: (u32, u32, u32, u32),
+    finish_banner: Vec<Vertex>,
+    import_session: Option<ImportSession>,
+    presentation: PresentSchedule,
 }
 
 impl FrameLoop<'_> {
@@ -772,6 +799,7 @@ impl FrameLoop<'_> {
         self.perf_overlay.update(self.game.delta_seconds());
 
         self.pump_events();
+        self.poll_import();
 
         if self.input_handler.quit_requested() {
             self.game.stop();
@@ -793,7 +821,46 @@ impl FrameLoop<'_> {
         self.renderer.update_dynamic(self.game.delta_seconds());
         let frame_update_done = Instant::now();
 
-        self.render_and_present(frame_begin, frame_update_done);
+        if !self.game.is_running() {
+            return;
+        }
+        self.ui_cache.get(
+            self.game.app_state(),
+            self.ui_state,
+            self.settings,
+            self.display_status,
+            APP_VERSION,
+        );
+        let drawable = self.window.drawable_size();
+        let mode = if self.window.is_minimized()
+            || drawable.0 == 0
+            || drawable.1 == 0
+            || self.window.window_flags() & sdl2::sys::SDL_WindowFlags::SDL_WINDOW_HIDDEN as u32
+                != 0
+        {
+            PresentMode::Hidden
+        } else if self.game.app_state() == AppState::Playing
+            || self.renderer.has_scene_animation()
+            || self.perf_overlay.is_visible()
+            || self.bench.enabled()
+            || self.capture_path.is_some()
+            || self.state_log.is_some()
+        {
+            PresentMode::Continuous
+        } else {
+            PresentMode::Static
+        };
+        let key = FrameKey {
+            drawable,
+            ui_revision: self.ui_cache.revision(),
+        };
+        if self.presentation.should_present(mode, key) {
+            self.render_and_present(frame_begin, frame_update_done, drawable);
+        } else if let Some(event) = self.event_pump.wait_event_timeout(35) {
+            // Quiet menus sleep on the event queue, not the VSync clock.
+            // The timeout also lets the LAN worker's progress reach the UI.
+            self.handle_event(&event);
+        }
     }
 
     /// Applies the subsystem updates a settings change owes.
@@ -987,6 +1054,26 @@ impl FrameLoop<'_> {
             return false;
         }
 
+        if let Event::Window { win_event, .. } = event {
+            self.presentation.invalidate();
+            if matches!(
+                win_event,
+                sdl2::event::WindowEvent::FocusLost | sdl2::event::WindowEvent::Minimized
+            ) {
+                self.input_handler.clear_gameplay_inputs();
+            }
+        }
+
+        if self.import_session.is_some()
+            && let Event::Window {
+                win_event: sdl2::event::WindowEvent::FocusLost | sdl2::event::WindowEvent::Minimized,
+                ..
+            } = event
+        {
+            self.goto(AppState::MainMenu);
+            return true;
+        }
+
         // 1. If currently waiting for key rebinding in Settings
         if let Some(action) = self.ui_state.rebinding_action {
             if let Event::KeyDown {
@@ -1059,6 +1146,13 @@ impl FrameLoop<'_> {
             MenuNavEvent::Right => self.adjust_settings(1),
             MenuNavEvent::Activate => self.activate(),
             MenuNavEvent::Back => {
+                if matches!(
+                    self.game.app_state(),
+                    AppState::BuildLevel | AppState::ImportLevel | AppState::WhatsNew
+                ) {
+                    self.goto(AppState::MainMenu);
+                    return;
+                }
                 let in_settings = matches!(
                     self.game.app_state(),
                     AppState::Settings | AppState::PauseSettings
@@ -1073,7 +1167,7 @@ impl FrameLoop<'_> {
     }
 
     /// Moves the current menu's selection, wrapping at both ends.
-    const fn cycle_selection(&mut self, up: bool) {
+    fn cycle_selection(&mut self, up: bool) {
         let level_count = self
             .ui_state
             .level_entries
@@ -1112,7 +1206,10 @@ impl FrameLoop<'_> {
                 let count = self.ui_state.settings_page.item_count();
                 self.ui_state.settings_idx = menu_next(self.ui_state.settings_idx, count);
             }
-            (AppState::Playing, _) => {}
+            (AppState::WhatsNew, _) => {
+                self.ui_state.release_scroll = ui::scroll_notes(self.ui_state.release_scroll, up);
+            }
+            (AppState::Playing | AppState::BuildLevel | AppState::ImportLevel, _) => {}
         }
     }
 
@@ -1169,6 +1266,13 @@ impl FrameLoop<'_> {
         match self.game.app_state() {
             AppState::MainMenu => self.activate_main_menu(),
             AppState::LevelSelect => self.activate_level_select(),
+            AppState::BuildLevel | AppState::WhatsNew => self.goto(AppState::MainMenu),
+            AppState::ImportLevel => {
+                if self.ui_state.import_succeeded {
+                    self.ui_state.level_select_idx = 0;
+                    self.goto(AppState::LevelSelect);
+                }
+            }
             AppState::Paused => self.activate_pause_menu(),
             AppState::Settings | AppState::PauseSettings => self.activate_settings(),
             AppState::Playing => {}
@@ -1215,6 +1319,11 @@ impl FrameLoop<'_> {
     /// and "Load failed: ..." would appear in Settings, because one `UiState`
     /// field backs every screen's status line.
     fn goto(&mut self, state: AppState) {
+        if state != AppState::ImportLevel {
+            self.import_session = None;
+            self.ui_state.import_url = None;
+            self.ui_state.import_succeeded = false;
+        }
         if self.game.app_state() != state {
             self.ui_state.clear_status();
         }
@@ -1231,13 +1340,66 @@ impl FrameLoop<'_> {
                 self.refresh_level_entries();
                 self.goto(AppState::LevelSelect);
             }
-            1 => {
+            1 => self.goto(AppState::BuildLevel),
+            2 => self.open_import(),
+            3 => {
+                self.ui_state.release_scroll = 0;
+                self.goto(AppState::WhatsNew);
+            }
+            4 => {
                 self.ui_state.settings_page = SettingsPage::Root;
                 self.ui_state.settings_idx = 0;
                 self.goto(AppState::Settings);
             }
-            2 => self.game.stop(),
+            5 => self.game.stop(),
             _ => {}
+        }
+    }
+
+    fn open_import(&mut self) {
+        self.goto(AppState::ImportLevel);
+        self.level_manager.ensure_directories();
+        let ids = self
+            .level_manager
+            .entries()
+            .iter()
+            .map(|entry| entry.id.clone())
+            .collect();
+        let editor = package_root().join("tools/level-editor/index.html");
+        match ImportSession::start(assets::state_path("levels"), ids, Some(editor)) {
+            Ok(session) => {
+                self.ui_state.import_url = Some(session.url().to_owned());
+                self.ui_state.set_status(
+                    "Waiting for one JSON level. Pairing closes in 3 minutes.",
+                    false,
+                );
+                self.import_session = Some(session);
+            }
+            Err(error) => self.ui_state.set_status(error, true),
+        }
+    }
+
+    fn poll_import(&mut self) {
+        match self.import_session.as_ref().and_then(ImportSession::poll) {
+            Some(ImportEvent::Imported(name)) => {
+                self.import_session = None;
+                self.ui_state.import_url = None;
+                self.ui_state.import_succeeded = true;
+                self.level_manager.refresh();
+                self.refresh_level_entries();
+                self.ui_state
+                    .set_status(format!("Imported {name}. Pairing closed."), false);
+            }
+            Some(ImportEvent::Receiving) => self
+                .ui_state
+                .set_status("Receiving and validating the level...", false),
+            Some(ImportEvent::Rejected(error)) => self.ui_state.set_status(error, true),
+            Some(ImportEvent::Closed(reason)) => {
+                self.import_session = None;
+                self.ui_state.import_url = None;
+                self.ui_state.set_status(reason, false);
+            }
+            None => {}
         }
     }
 
@@ -1332,22 +1494,26 @@ impl FrameLoop<'_> {
         }
     }
 
+    fn at_level_finish(&self) -> bool {
+        self.game.app_state() == AppState::Playing
+            && self
+                .current_level
+                .as_ref()
+                .and_then(|level| level.level.finish)
+                .is_some_and(|finish| {
+                    finish.contains(self.game.player_position.x, self.game.player_position.z)
+                })
+    }
+
     /// Draws the frame, handles the one-shot capture, presents and records it.
-    fn render_and_present(&mut self, frame_begin: Instant, frame_update_done: Instant) {
-        // Use the physical drawable size, not the logical window size, so HiDPI
-        // (Retina) backing scale and monitor changes are handled automatically.
-        let (drawable_width, drawable_height) = self.window.drawable_size();
-        let drawable = DrawableSize::new(drawable_width, drawable_height);
-
-        // Minimized/hidden windows report a zero-sized drawable. Skip rendering to
-        // avoid invalid GL state and keep timing fresh so restoring does not jump.
-        if drawable.is_empty() {
-            self.game.reset_timing();
-            std::thread::sleep(std::time::Duration::from_millis(16));
-            return;
-        }
-
-        self.renderer.set_drawable_size(drawable);
+    fn render_and_present(
+        &mut self,
+        frame_begin: Instant,
+        frame_update_done: Instant,
+        size: (u32, u32),
+    ) {
+        self.renderer
+            .set_drawable_size(DrawableSize::new(size.0, size.1));
 
         // Render scene
         let (cam_pos, cam_yaw, cam_pitch) = match self.game.app_state() {
@@ -1356,7 +1522,12 @@ impl FrameLoop<'_> {
                 self.game.player_yaw,
                 self.game.player_pitch,
             ),
-            AppState::MainMenu | AppState::LevelSelect | AppState::Settings => {
+            AppState::MainMenu
+            | AppState::LevelSelect
+            | AppState::Settings
+            | AppState::BuildLevel
+            | AppState::ImportLevel
+            | AppState::WhatsNew => {
                 // Static menu background camera
                 (*self.spawn_pos, *self.spawn_yaw, 0.0)
             }
@@ -1385,23 +1556,24 @@ impl FrameLoop<'_> {
 
         // Menu/settings UI geometry is cached and only rebuilt when its inputs
         // change. The (debug) performance overlay is appended on demand.
-        let ui_vertices = self.ui_cache.get(
-            self.game.app_state(),
-            self.ui_state,
-            self.settings,
-            self.display_status,
-            APP_VERSION,
-        );
+        let show_finish = self.at_level_finish();
+        let ui_vertices = self.ui_cache.vertices();
         if skip_render {
             // `LIMINAL_BENCH_NORENDER=1`: measure the presentation path alone.
-        } else if self.perf_overlay.is_visible() {
+        } else if self.perf_overlay.is_visible() || show_finish {
             self.ui_scratch.clear();
             self.ui_scratch.extend_from_slice(ui_vertices);
-            self.ui_scratch
-                .extend_from_slice(self.perf_overlay.cached_vertices());
-            self.renderer.render_ui(self.ui_scratch);
+            if self.perf_overlay.is_visible() {
+                self.ui_scratch
+                    .extend_from_slice(self.perf_overlay.cached_vertices());
+            }
+            if show_finish {
+                self.ui_scratch.extend_from_slice(&self.finish_banner);
+            }
+            self.renderer.render_ui(self.ui_scratch, None);
         } else {
-            self.renderer.render_ui(ui_vertices);
+            self.renderer
+                .render_ui(ui_vertices, Some(self.ui_cache.revision()));
         }
         // `LIMINAL_BENCH_FINISH=1`: force the GL pipeline to drain before the
         // swap timing point, so `render_ms` is renderer completion time rather
@@ -1472,7 +1644,7 @@ const fn on_off(value: bool) -> &'static str {
 
 /// Boots SDL, points relative paths at the running installation, loads the
 /// persisted settings (with any startup overrides) and creates the window.
-fn bootstrap() -> Result<(Sdl, VideoSubsystem, Window, Settings, Bench), String> {
+fn bootstrap() -> Result<(Sdl, VideoSubsystem, Window, GLContext, Settings, Bench), String> {
     let package = use_package_assets();
     log_package(&package);
     assets::initialize_state_root()
@@ -1493,23 +1665,36 @@ fn bootstrap() -> Result<(Sdl, VideoSubsystem, Window, Settings, Bench), String>
     settings.ensure_saved();
     log_effective_settings(&settings);
 
-    let (sdl_context, video_subsystem, window) = create_sdl_and_window(&mut settings)?;
+    let (sdl_context, video_subsystem, window, context) = create_sdl_and_window(&mut settings)?;
     // Boot applies every setting explicitly (window, swap interval, renderer),
     // so no pending work is owed after it.
     let _ = settings.take_pending_apply();
-    Ok((sdl_context, video_subsystem, window, settings, bench))
+    Ok((
+        sdl_context,
+        video_subsystem,
+        window,
+        context,
+        settings,
+        bench,
+    ))
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let (sdl_context, video_subsystem, mut window, mut settings, mut bench) = bootstrap()?;
+    let (sdl_context, video_subsystem, mut window, context, mut settings, mut bench) = bootstrap()?;
 
     let mut level_manager = loader::LevelManager::new();
     log_asset_catalog(&level_manager);
     let initial_level = level_manager
         .load_default()
         .map_err(|e| format!("Failed to load initial level: {e}"))?;
-    let mut renderer =
-        create_renderer(&window, &video_subsystem, &initial_level, &settings, &bench)?;
+    let mut renderer = create_renderer(
+        &window,
+        &video_subsystem,
+        context,
+        &initial_level,
+        &settings,
+        &bench,
+    )?;
     configure_vsync(&video_subsystem, &mut bench, &settings);
 
     let mut event_pump = sdl_context
@@ -1577,6 +1762,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         display_status: &mut display_status,
         window_apply_in_flight: false,
         last_logged_window: (0, 0, 0, 0),
+        finish_banner: ui::finish_banner(),
+        import_session: None,
+        presentation: PresentSchedule::default(),
     };
     frame_loop.run();
 

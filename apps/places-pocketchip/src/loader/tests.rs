@@ -11,7 +11,6 @@
     clippy::unwrap_in_result,
     clippy::indexing_slicing,
     clippy::panic,
-    clippy::redundant_clone,
     clippy::too_many_lines,
     clippy::uninlined_format_args,
     clippy::unwrap_used
@@ -75,6 +74,7 @@ fn test_validate_level_success() {
         ceiling_lights: vec![],
         decals: Vec::new(),
         props: vec![],
+        finish: None,
         animated_emissions: Vec::new(),
     };
     assert!(validate_level(&level).is_ok());
@@ -109,6 +109,7 @@ fn test_validate_level_invalid_version() {
         ceiling_lights: vec![],
         decals: Vec::new(),
         props: vec![],
+        finish: None,
         animated_emissions: Vec::new(),
     };
     assert!(validate_level(&level).is_err());
@@ -198,6 +199,7 @@ fn test_validate_level_preserves_overlapping_geometry() {
         ceiling_lights: vec![],
         decals: Vec::new(),
         props: vec![],
+        finish: None,
         animated_emissions: Vec::new(),
     };
     assert!(validate_level(&level).is_ok());
@@ -323,6 +325,7 @@ fn test_missing_pack_materials_use_the_diagnostic_texture_with_an_error() {
         ceiling_lights: vec![],
         decals: Vec::new(),
         props: vec![],
+        finish: None,
         animated_emissions: Vec::new(),
     };
 
@@ -1408,23 +1411,21 @@ fn test_custom_levels_are_discovered_and_loaded() {
 #[test]
 fn test_the_default_level_is_the_shipped_demo() {
     let manager = LevelManager::new();
-    // The Level Select menu renders exactly this list: the demo is the only
-    // bundled (Official) entry; any drop-in levels are CustomJson/PackZip.
-    let official: Vec<&LevelEntry> = manager
+    let official: std::collections::BTreeSet<&str> = manager
         .entries()
         .iter()
         .filter(|entry| entry.source_type == LevelSourceType::Official)
+        .map(|entry| entry.id.as_str())
         .collect();
     assert_eq!(
-        official.len(),
-        1,
-        "Places Demo must be the only bundled level, found {:?}",
-        official
-            .iter()
-            .map(|entry| entry.id.as_str())
-            .collect::<Vec<_>>()
+        official,
+        std::collections::BTreeSet::from([
+            "home_wrong_scale",
+            "office_after_hours",
+            "places_demo",
+            "pool_closing_time",
+        ])
     );
-    assert_eq!(official[0].id, "places_demo");
 
     let loaded = manager.load_default().expect("the shipped demo loads");
     assert_eq!(loaded.entry.id, "places_demo");
@@ -1562,7 +1563,7 @@ fn test_ceiling_light_colour_is_optional_validated_and_round_trips() {
         assert!(error.contains("colour"), "unexpected error: {error}");
     }
     // Programmatic non-finite channels are rejected by the same rule.
-    let mut non_finite = explicit.clone();
+    let mut non_finite = explicit;
     non_finite.ceiling_lights[0].color = Some(crate::lighting::LightColor::rgb(f32::NAN, 0.5, 0.5));
     assert!(validate_level(&non_finite).is_err());
     // And sanitising them for baking can never produce negative or
@@ -1674,7 +1675,7 @@ fn test_validate_level_rejects_malformed_decals() {
     let mut level = base.clone();
     level.decals[0].width = 11.0;
     assert!(validate_level(&level).is_err(), "oversized width");
-    let mut level = base.clone();
+    let mut level = base;
     level.decals[0].material = "  ".into();
     assert!(validate_level(&level).is_err(), "empty material");
 

@@ -28,6 +28,8 @@
 
 use std::collections::{HashMap, HashSet};
 
+use std::rc::Rc;
+
 use glam::{Mat4, Quat, Vec3};
 
 use crate::level::{
@@ -120,8 +122,9 @@ pub struct PropModel {
     /// Triangle indices into `vertices`.
     pub indices: Vec<u16>,
     /// Embedded textures, decoded to 8-bit RGBA, one per distinct image
-    /// actually referenced by a used material, in first-use order.
-    pub textures: Vec<RawImage>,
+    /// actually referenced by a used material, in first-use order. Render batches
+    /// share these immutable pixels with the loaded asset.
+    pub textures: Vec<Rc<RawImage>>,
     /// Draw ranges in primitive order, ascending through `indices`; primitives
     /// that draw nothing are omitted.
     pub submeshes: Vec<PropSubmesh>,
@@ -414,7 +417,7 @@ struct Doc<'a> {
     vertices: Vec<PropVertex>,
     indices: Vec<u16>,
     submeshes: Vec<PropSubmesh>,
-    textures: Vec<RawImage>,
+    textures: Vec<Rc<RawImage>>,
     /// glTF image index -> index in `textures`, in first-use order.
     texture_of_image: HashMap<usize, u16>,
     primitives_seen: usize,
@@ -789,7 +792,7 @@ impl<'a> Doc<'a> {
         })?;
         let index = u16::try_from(self.textures.len())
             .map_err(|_| GltfError::new("prop model has too many textures"))?;
-        self.textures.push(decoded);
+        self.textures.push(Rc::new(decoded));
         self.texture_of_image.insert(image_index, index);
         Ok(index)
     }

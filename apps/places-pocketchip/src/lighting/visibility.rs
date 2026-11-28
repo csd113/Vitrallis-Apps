@@ -2066,7 +2066,6 @@ fn solid_order(a: SolidIndex, b: SolidIndex) -> std::cmp::Ordering {
     clippy::indexing_slicing,
     clippy::missing_const_for_fn,
     clippy::panic,
-    clippy::suboptimal_flops,
     clippy::unwrap_used
 )]
 mod tests {
@@ -2523,9 +2522,9 @@ mod tests {
             for iz in 0..=40_u16 {
                 for iy in 0..=12_u16 {
                     let point = [
-                        -0.5 + 0.11 * f32::from(ix),
-                        0.05 + 0.25 * f32::from(iy),
-                        -0.5 + 0.14 * f32::from(iz),
+                        0.11f32.mul_add(f32::from(ix), -0.5),
+                        0.25f32.mul_add(f32::from(iy), 0.05),
+                        0.14f32.mul_add(f32::from(iz), -0.5),
                     ];
                     let from = closest_emitter_point(centre, half_w, half_d, point);
                     let expected: f32 = if visibility.occludes(0, from, point) {
@@ -2633,7 +2632,7 @@ mod tests {
         // partial.
         let mut partial = 0usize;
         for step in 0..=80_u16 {
-            let z = 3.25 + 0.01 * f32::from(step);
+            let z = 0.01f32.mul_add(f32::from(step), 3.25);
             let point = [3.0, 0.0, z];
             let soft = visibility.visible_fraction(0, centre, half_w, half_d, point, grid);
             let soft_quincunx =
@@ -2676,9 +2675,9 @@ mod tests {
         let visibility = Visibility::build(&level, &[QuerySite::new(centre[0], centre[2], 6.0)]);
         for step in 0..=60_u16 {
             let point = [
-                0.5 + 0.1 * f32::from(step),
+                0.1f32.mul_add(f32::from(step), 0.5),
                 0.0,
-                0.5 + 0.12 * f32::from(step),
+                0.12f32.mul_add(f32::from(step), 0.5),
             ];
             let hard =
                 visibility.visible_fraction(0, centre, 0.0, 0.0, point, ShadowSampling::HARD);
@@ -2763,9 +2762,9 @@ mod tests {
                     for iz in 0..=60_u16 {
                         for iy in 0..=6_u16 {
                             let point = [
-                                0.2 + 0.1 * f32::from(ix),
-                                0.05 + 0.45 * f32::from(iy),
-                                0.2 + 0.13 * f32::from(iz),
+                                0.1f32.mul_add(f32::from(ix), 0.2),
+                                0.45f32.mul_add(f32::from(iy), 0.05),
+                                0.13f32.mul_add(f32::from(iz), 0.2),
                             ];
                             let shared =
                                 visibility.visible_fraction(0, centre, 0.6, 0.3, point, sampling);

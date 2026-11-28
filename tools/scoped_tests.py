@@ -186,7 +186,8 @@ def main():
                 manifest = ROOT / package / 'Cargo.toml'
                 if manifest.exists():
                     with tempfile.TemporaryDirectory(prefix='vitrallis-cargo-') as target:
-                        environment = dict(os.environ, CARGO_TARGET_DIR=target)
+                        environment = dict(os.environ, CARGO_TARGET_DIR=target,
+                                           CARGO_BUILD_BUILD_DIR=str(Path(target) / 'build'))
                         for options in (
                             ['fmt', '--all', '--check'],
                             ['clippy', '--workspace', '--all-targets', '--all-features', '--',
@@ -194,7 +195,7 @@ def main():
                              '-D', 'clippy::nursery', '-D', 'clippy::cargo'],
                             ['test', '--workspace', '--all-features']):
                             subprocess.run(['cargo', options[0], '--manifest-path', str(manifest),
-                                            *options[1:]], env=environment, check=True)
+                                            *options[1:]], cwd=manifest.parent, env=environment, check=True)
                         if package == 'examples/hello-rust':
                             staged = Path(target) / 'package'
                             subprocess.run([sys.executable, str(ROOT / 'tools/build_rust_app.py'),

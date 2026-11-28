@@ -1,3 +1,15 @@
+mod level_tools;
+pub use level_tools::scroll_notes;
+
+pub const MAIN_MENU_ITEMS: [&str; 6] = [
+    "Level Select",
+    "Build Level",
+    "Import Level",
+    "What's New",
+    "Settings",
+    "Exit",
+];
+
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
@@ -128,6 +140,9 @@ pub struct UiState {
     /// colour it without parsing their own text.
     pub status_is_error: bool,
     pub level_entries: Vec<String>,
+    pub import_url: Option<String>,
+    pub import_succeeded: bool,
+    pub release_scroll: usize,
 }
 
 impl UiState {
@@ -174,6 +189,9 @@ fn ui_signature(
     ui_state.status_message.as_deref().hash(&mut hasher);
     ui_state.status_is_error.hash(&mut hasher);
     ui_state.level_entries.hash(&mut hasher);
+    ui_state.import_url.hash(&mut hasher);
+    ui_state.import_succeeded.hash(&mut hasher);
+    ui_state.release_scroll.hash(&mut hasher);
     display.hash(&mut hasher);
     version.hash(&mut hasher);
 
@@ -209,6 +227,7 @@ fn ui_signature(
 pub struct UiGeometryCache {
     vertices: Vec<Vertex>,
     signature: u64,
+    revision: u64,
     initialized: bool,
 }
 
@@ -216,6 +235,16 @@ impl UiGeometryCache {
     #[must_use]
     pub fn new() -> Self {
         Self::default()
+    }
+
+    #[must_use]
+    pub const fn revision(&self) -> u64 {
+        self.revision
+    }
+
+    #[must_use]
+    pub fn vertices(&self) -> &[Vertex] {
+        &self.vertices
     }
 
     /// Returns the UI vertices for the current state, rebuilding only when a
@@ -232,6 +261,7 @@ impl UiGeometryCache {
         if !self.initialized || signature != self.signature {
             self.vertices = build_ui_geometry(app_state, ui_state, settings, display, version);
             self.signature = signature;
+            self.revision = self.revision.wrapping_add(1);
             self.initialized = true;
         }
         &self.vertices
@@ -393,6 +423,39 @@ fn centered_x(text: &str, scale: f32, left: f32, right: f32) -> f32 {
 }
 
 /// Draws one centred legend line inside the panel bounds.
+/// Static keyboard-readable completion message in the handset reference pixels.
+#[must_use]
+pub fn finish_banner() -> Vec<Vertex> {
+    let mut vertices = Vec::new();
+    add_rect_rgba(
+        &mut vertices,
+        142.0,
+        20.0,
+        338.0,
+        63.0,
+        [0.05, 0.11, 0.11, 0.94],
+    );
+    let title = "LEVEL COMPLETE";
+    draw_text(
+        &mut vertices,
+        title,
+        centered_x(title, 1.35, 142.0, 338.0),
+        26.0,
+        1.35,
+        [1.0, 0.95, 0.75],
+    );
+    let subtitle = "ESC: PAUSE MENU";
+    draw_text(
+        &mut vertices,
+        subtitle,
+        centered_x(subtitle, 0.95, 142.0, 338.0),
+        44.0,
+        0.95,
+        [0.9, 0.94, 0.94],
+    );
+    vertices
+}
+
 fn draw_legend(vertices: &mut Vec<Vertex>, text: &str, left: f32, right: f32, y: f32) {
     let x = centered_x(text, 1.0, left, right);
     draw_text(vertices, text, x, y, 1.0, [0.55, 0.55, 0.50]);
@@ -416,6 +479,9 @@ pub fn build_ui_geometry(
         }
         AppState::MainMenu => main_menu_geometry(&mut vertices, ui_state, version),
         AppState::LevelSelect => level_select_geometry(&mut vertices, ui_state),
+        AppState::BuildLevel | AppState::ImportLevel | AppState::WhatsNew => {
+            level_tools::geometry(&mut vertices, app_state, ui_state);
+        }
         AppState::Paused => pause_menu_geometry(&mut vertices, ui_state),
         AppState::Settings | AppState::PauseSettings => {
             settings_geometry(&mut vertices, ui_state, settings, display);
@@ -499,11 +565,10 @@ fn main_menu_geometry(vertices: &mut Vec<Vertex>, ui_state: &UiState, version: &
     );
 
     // Menu Items
-    let items = ["Level Select", "Settings", "Exit"];
-    let start_y = 95.0;
-    let line_h = 24.0;
+    let start_y = 81.0;
+    let line_h = 23.0;
 
-    for (i, &item) in items.iter().enumerate() {
+    for (i, &item) in MAIN_MENU_ITEMS.iter().enumerate() {
         let y = row_y(i, line_h, start_y);
         let is_sel = i == ui_state.main_menu_idx;
 
@@ -1481,6 +1546,9 @@ mod tests {
         for state in [
             AppState::MainMenu,
             AppState::LevelSelect,
+            AppState::BuildLevel,
+            AppState::ImportLevel,
+            AppState::WhatsNew,
             AppState::Paused,
             AppState::Settings,
             AppState::PauseSettings,
@@ -1493,6 +1561,8 @@ mod tests {
             ] {
                 let mut ui = UiState::new();
                 ui.settings_page = page;
+                ui.import_url =
+                    Some("http://192.168.100.200:65535/0123456789abcdef01234567/".into());
                 ui.level_entries = vec![
                     "A level name long enough to overflow its panel if it were not shortened"
                         .to_string(),

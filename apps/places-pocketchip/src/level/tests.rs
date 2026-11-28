@@ -179,6 +179,7 @@ fn test_estimate_geometry_saturates_on_extreme_input() {
         decals: Vec::new(),
         ceiling_lights: Vec::new(),
         props: Vec::new(),
+        finish: None,
         animated_emissions: Vec::new(),
     };
     let estimate = level.estimate_geometry();

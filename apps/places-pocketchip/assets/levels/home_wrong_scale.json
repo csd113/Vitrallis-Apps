@@ -1,0 +1,654 @@
+{
+  "format_version": 1,
+  "id": "home_wrong_scale",
+  "name": "The House That Shrunk",
+  "author": "Places Team",
+  "spawn": {
+    "x": 2.52,
+    "z": 4.27,
+    "yaw_degrees": 90
+  },
+  "defaults": {
+    "wall": "home:wallpaper_offwhite_01",
+    "floor": "home:hardwood_oak_01",
+    "ceiling": "home:ceiling_white_01"
+  },
+  "rooms": [
+    {
+      "x": 0,
+      "z": 0,
+      "width": 6,
+      "depth": 7,
+      "height": 2.45,
+      "material": "home:tile_home_01"
+    },
+    {
+      "x": 6,
+      "z": 0,
+      "width": 11,
+      "depth": 7,
+      "height": 3.3
+    },
+    {
+      "x": 17,
+      "z": 0,
+      "width": 6,
+      "depth": 7,
+      "height": 2.55,
+      "material": "home:tile_home_01"
+    },
+    {
+      "x": 0,
+      "z": 7,
+      "width": 6,
+      "depth": 7,
+      "height": 2.45,
+      "material": "home:hardwood_walnut_02"
+    },
+    {
+      "x": 6,
+      "z": 7,
+      "width": 11,
+      "depth": 7,
+      "height": 5.2,
+      "material": "home:carpet_cream_01",
+      "ceiling_material": "home:ceiling_plaster_01"
+    },
+    {
+      "x": 17,
+      "z": 7,
+      "width": 6,
+      "depth": 7,
+      "height": 3.6,
+      "material": "home:tile_home_01"
+    },
+    {
+      "x": 0,
+      "z": 14,
+      "width": 6,
+      "depth": 9,
+      "height": 3.3,
+      "material": "home:tile_home_01"
+    },
+    {
+      "x": 6,
+      "z": 14,
+      "width": 11,
+      "depth": 9,
+      "height": 2.6,
+      "material": "home:hardwood_walnut_02"
+    },
+    {
+      "x": 17,
+      "z": 14,
+      "width": 6,
+      "depth": 9,
+      "height": 4.2,
+      "material": "home:carpet_cream_01"
+    }
+  ],
+  "walls": [
+    {
+      "x": 0,
+      "z": -0.12,
+      "width": 6,
+      "depth": 0.24,
+      "height": 2.45
+    },
+    {
+      "x": 6,
+      "z": -0.12,
+      "width": 11,
+      "depth": 0.24,
+      "height": 3.3
+    },
+    {
+      "x": 17,
+      "z": -0.12,
+      "width": 6,
+      "depth": 0.24,
+      "height": 2.55
+    },
+    {
+      "x": 0,
+      "z": 6.88,
+      "width": 6,
+      "depth": 0.24,
+      "height": 2.45
+    },
+    {
+      "x": 6,
+      "z": 6.88,
+      "width": 11,
+      "depth": 0.24,
+      "height": 5.2,
+      "faces": {
+        "north": "home:wallpaper_pattern_01",
+        "south": "home:wallpaper_pattern_01",
+        "east": "home:wallpaper_pattern_01",
+        "west": "home:wallpaper_pattern_01"
+      },
+      "openings": [
+        {
+          "kind": "passage",
+          "offset": 5.75,
+          "width": 2.8,
+          "height": 2.8
+        }
+      ]
+    },
+    {
+      "x": 17,
+      "z": 6.88,
+      "width": 6,
+      "depth": 0.24,
+      "height": 3.6,
+      "openings": [
+        {
+          "kind": "passage",
+          "offset": 2.745,
+          "width": 1.35,
+          "height": 2.05
+        }
+      ]
+    },
+    {
+      "x": 0,
+      "z": 13.88,
+      "width": 6,
+      "depth": 0.24,
+      "height": 3.3,
+      "openings": [
+        {
+          "kind": "passage",
+          "offset": 1.025,
+          "width": 1.55,
+          "height": 2.05
+        }
+      ]
+    },
+    {
+      "x": 6,
+      "z": 13.88,
+      "width": 11,
+      "depth": 0.24,
+      "height": 5.2,
+      "openings": [
+        {
+          "kind": "passage",
+          "offset": 1.73,
+          "width": 1.38,
+          "height": 2.05
+        }
+      ]
+    },
+    {
+      "x": 17,
+      "z": 13.88,
+      "width": 6,
+      "depth": 0.24,
+      "height": 4.2
+    },
+    {
+      "x": 0,
+      "z": 22.88,
+      "width": 6,
+      "depth": 0.24,
+      "height": 3.3
+    },
+    {
+      "x": 6,
+      "z": 22.88,
+      "width": 11,
+      "depth": 0.24,
+      "height": 2.6
+    },
+    {
+      "x": 17,
+      "z": 22.88,
+      "width": 6,
+      "depth": 0.24,
+      "height": 4.2
+    },
+    {
+      "x": -0.12,
+      "z": 0,
+      "width": 0.24,
+      "depth": 7,
+      "height": 2.45
+    },
+    {
+      "x": 5.88,
+      "z": 0,
+      "width": 0.24,
+      "depth": 7,
+      "height": 3.3,
+      "openings": [
+        {
+          "kind": "passage",
+          "offset": 3.635,
+          "width": 1.27,
+          "height": 1.98
+        }
+      ]
+    },
+    {
+      "x": 16.88,
+      "z": 0,
+      "width": 0.24,
+      "depth": 7,
+      "height": 3.3,
+      "openings": [
+        {
+          "kind": "passage",
+          "offset": 1.54,
+          "width": 1.4,
+          "height": 2.03
+        }
+      ]
+    },
+    {
+      "x": 22.88,
+      "z": 0,
+      "width": 0.24,
+      "depth": 7,
+      "height": 2.55
+    },
+    {
+      "x": -0.12,
+      "z": 7,
+      "width": 0.24,
+      "depth": 7,
+      "height": 2.45
+    },
+    {
+      "x": 5.88,
+      "z": 7,
+      "width": 0.24,
+      "depth": 7,
+      "height": 5.2,
+      "openings": [
+        {
+          "kind": "passage",
+          "offset": 4.51,
+          "width": 1.2,
+          "height": 1.99
+        }
+      ]
+    },
+    {
+      "x": 16.88,
+      "z": 7,
+      "width": 0.24,
+      "depth": 7,
+      "height": 5.2,
+      "openings": [
+        {
+          "kind": "passage",
+          "offset": 1.115,
+          "width": 1.55,
+          "height": 2.05
+        }
+      ]
+    },
+    {
+      "x": 22.88,
+      "z": 7,
+      "width": 0.24,
+      "depth": 7,
+      "height": 3.6
+    },
+    {
+      "x": -0.12,
+      "z": 14,
+      "width": 0.24,
+      "depth": 9,
+      "height": 3.3
+    },
+    {
+      "x": 5.88,
+      "z": 14,
+      "width": 0.24,
+      "depth": 9,
+      "height": 3.3,
+      "openings": [
+        {
+          "kind": "passage",
+          "offset": 5.19,
+          "width": 1.32,
+          "height": 2
+        }
+      ]
+    },
+    {
+      "x": 16.88,
+      "z": 14,
+      "width": 0.24,
+      "depth": 9,
+      "height": 4.2,
+      "faces": {
+        "north": "home:wallpaper_pattern_01",
+        "south": "home:wallpaper_pattern_01",
+        "east": "home:wallpaper_pattern_01",
+        "west": "home:wallpaper_pattern_01"
+      },
+      "openings": [
+        {
+          "kind": "passage",
+          "offset": 1.985,
+          "width": 2.15,
+          "height": 2.33
+        }
+      ]
+    },
+    {
+      "x": 22.88,
+      "z": 14,
+      "width": 0.24,
+      "depth": 9,
+      "height": 4.2
+    }
+  ],
+  "floor_patches": [
+    {
+      "x": 20.96,
+      "z": 20.39,
+      "width": 2.4,
+      "depth": 2.1,
+      "material": "home:hardwood_oak_01"
+    }
+  ],
+  "decals": [
+    {
+      "x": 20.96,
+      "y": 0,
+      "z": 20.39,
+      "width": 1.5,
+      "height": 1.5,
+      "rotation_degrees": 0,
+      "material": "core:decal_stripes_01",
+      "surface": "floor"
+    }
+  ],
+  "ceiling_lights": [
+    {
+      "fixture": "home:ceiling_light_round",
+      "x": 3.18,
+      "z": 3.57,
+      "rotation_degrees": 0
+    },
+    {
+      "fixture": "home:ceiling_light_round",
+      "x": 11.83,
+      "z": 3.57,
+      "rotation_degrees": 0
+    },
+    {
+      "fixture": "home:ceiling_light_round",
+      "x": 20.18,
+      "z": 3.57,
+      "rotation_degrees": 0
+    },
+    {
+      "fixture": "home:ceiling_light_round",
+      "x": 3.18,
+      "z": 10.57,
+      "rotation_degrees": 0,
+      "brightness": 0.65,
+      "color": [
+        1,
+        0.78,
+        0.58
+      ]
+    },
+    {
+      "fixture": "home:ceiling_light_round",
+      "x": 11.83,
+      "z": 10.57,
+      "rotation_degrees": 0,
+      "brightness": 1.65,
+      "color": [
+        1,
+        0.92,
+        0.68
+      ]
+    },
+    {
+      "fixture": "home:ceiling_light_round",
+      "x": 20.18,
+      "z": 10.57,
+      "rotation_degrees": 0
+    },
+    {
+      "fixture": "home:ceiling_light_round",
+      "x": 3.18,
+      "z": 18.59,
+      "rotation_degrees": 0,
+      "brightness": 1.02,
+      "color": [
+        0.61,
+        0.84,
+        1
+      ]
+    },
+    {
+      "fixture": "home:ceiling_light_round",
+      "x": 11.83,
+      "z": 18.59,
+      "rotation_degrees": 0
+    },
+    {
+      "fixture": "home:ceiling_light_round",
+      "x": 20.18,
+      "z": 18.59,
+      "rotation_degrees": 0,
+      "brightness": 1.4,
+      "color": [
+        1,
+        0.91,
+        0.72
+      ]
+    }
+  ],
+  "props": [
+    {
+      "model": "core:plant",
+      "x": 1.02,
+      "z": 1.54,
+      "rotation_degrees": 0
+    },
+    {
+      "model": "core:lamp",
+      "x": 4.86,
+      "z": 5.74,
+      "rotation_degrees": 0
+    },
+    {
+      "model": "home:cabinet_base",
+      "x": 10.18,
+      "z": 1.54,
+      "rotation_degrees": 0,
+      "scale": 0.62,
+      "solid": true
+    },
+    {
+      "model": "core:sink",
+      "x": 11.61,
+      "z": 1.54,
+      "rotation_degrees": 0,
+      "scale": 0.62,
+      "solid": true
+    },
+    {
+      "model": "core:stove",
+      "x": 13.15,
+      "z": 1.54,
+      "rotation_degrees": 0,
+      "scale": 0.62,
+      "solid": true
+    },
+    {
+      "model": "core:fridge",
+      "x": 14.14,
+      "z": 1.54,
+      "rotation_degrees": 0,
+      "scale": 0.62,
+      "solid": true
+    },
+    {
+      "model": "spooner-man",
+      "x": 10.07,
+      "z": 1.54,
+      "rotation_degrees": 120,
+      "y": 0.59,
+      "scale": 0.85
+    },
+    {
+      "model": "core:bed",
+      "x": 18.92,
+      "z": 3.15,
+      "rotation_degrees": 90,
+      "scale": 0.78,
+      "solid": true
+    },
+    {
+      "model": "core:table",
+      "x": 21.08,
+      "z": 1.26,
+      "rotation_degrees": 0,
+      "scale": 0.72,
+      "solid": true
+    },
+    {
+      "model": "core:bookshelf",
+      "x": 2.7,
+      "z": 8.12,
+      "rotation_degrees": 0,
+      "scale": 0.95,
+      "solid": true
+    },
+    {
+      "model": "core:lamp",
+      "x": 4.38,
+      "z": 10.01,
+      "rotation_degrees": 0
+    },
+    {
+      "model": "core:armchair",
+      "x": 12.05,
+      "z": 10.71,
+      "rotation_degrees": 200,
+      "scale": 2.25,
+      "solid": true
+    },
+    {
+      "model": "core:table",
+      "x": 14.25,
+      "z": 11.48,
+      "rotation_degrees": 0,
+      "scale": 1.2,
+      "solid": true
+    },
+    {
+      "model": "core:rug",
+      "x": 12.05,
+      "z": 10.92,
+      "rotation_degrees": 0,
+      "scale": 2.2
+    },
+    {
+      "model": "core:lamp",
+      "x": 10.18,
+      "z": 11.41,
+      "rotation_degrees": 0,
+      "scale": 1.4
+    },
+    {
+      "model": "spooner-man",
+      "x": 14.47,
+      "z": 11.41,
+      "rotation_degrees": 210,
+      "y": 0.9,
+      "scale": 1.25
+    },
+    {
+      "model": "core:tv",
+      "x": 20.72,
+      "z": 11.76,
+      "rotation_degrees": 135,
+      "scale": 0.8
+    },
+    {
+      "model": "core:tv",
+      "x": 20.72,
+      "z": 12.95,
+      "rotation_degrees": 135,
+      "scale": 1.05
+    },
+    {
+      "model": "core:couch",
+      "x": 19.04,
+      "z": 11.06,
+      "rotation_degrees": 270,
+      "scale": 0.95,
+      "solid": true
+    },
+    {
+      "model": "core:washer_drum",
+      "x": 2.28,
+      "z": 20.12,
+      "rotation_degrees": 90,
+      "scale": 2
+    },
+    {
+      "model": "core:washing_machine",
+      "x": 2.28,
+      "z": 16.43,
+      "rotation_degrees": 180,
+      "solid": true
+    },
+    {
+      "model": "core:bed",
+      "x": 12.38,
+      "z": 19.22,
+      "rotation_degrees": 270,
+      "scale": 0.82,
+      "solid": true
+    },
+    {
+      "model": "core:bookshelf",
+      "x": 14.03,
+      "z": 21.83,
+      "rotation_degrees": 180,
+      "scale": 0.85,
+      "solid": true
+    },
+    {
+      "model": "core:chair",
+      "x": 18.8,
+      "z": 17.69,
+      "rotation_degrees": 90,
+      "scale": 0.65,
+      "solid": true
+    },
+    {
+      "model": "core:lamp",
+      "x": 21.92,
+      "z": 21.02,
+      "rotation_degrees": 0,
+      "scale": 1.3
+    },
+    {
+      "model": "spooner-man",
+      "x": 20.66,
+      "z": 17.78,
+      "rotation_degrees": 180,
+      "scale": 0.88
+    }
+  ],
+  "finish": {
+    "x": 20.96,
+    "z": 20.39,
+    "radius": 1.1
+  }
+}

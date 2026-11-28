@@ -9,8 +9,7 @@
     clippy::cast_precision_loss,
     clippy::expect_used,
     clippy::float_cmp,
-    clippy::indexing_slicing,
-    clippy::suboptimal_flops
+    clippy::indexing_slicing
 )]
 
 use super::*;
@@ -532,7 +531,7 @@ fn openings_blend_between_differently_lit_rooms() {
     // turn the threshold into a hole in the wall.
     for blend in [left_blend, right_blend] {
         assert!(
-            blend.luminance().abs() <= 0.5 * (baseline_bright - baseline_dim) + 0.02,
+            blend.luminance().abs() <= 0.5f32.mul_add(baseline_bright - baseline_dim, 0.02),
             "the doorway exchange must stay bounded: {blend:?}"
         );
     }
@@ -1710,12 +1709,12 @@ fn lightmap_texels_match_the_vertex_path_exactly() {
     let lighting = LevelLighting::bake(&level);
     let mut checked = 0usize;
     for ix in 0..13 {
-        let x = 0.25 + ix as f32 * 0.95;
+        let x = (ix as f32).mul_add(0.95, 0.25);
         if (x - 6.0).abs() < 0.5 {
             continue;
         }
         for iz in 0..13 {
-            let z = 0.25 + iz as f32 * 0.95;
+            let z = (iz as f32).mul_add(0.95, 0.25);
             for y in [0.0_f32, 0.6, 1.5, 2.5] {
                 let fast = lighting.lightmap_texel(Some(0), x, y, z);
                 let slow = lighting.sample_in_room(0, x, y, z);

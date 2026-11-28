@@ -1,13 +1,13 @@
 manifest_version = 1
 name = "Places"
 id = "io.vitrallis.liminalrust"
-version = "0.11.2"
+version = "0.12.0"
 runtime = "rust"
 
 [binaries]
 armv7-unknown-linux-gnueabihf = "bin/armv7-unknown-linux-gnueabihf/app"
 
 [permissions]
-network = false
+network = true
 audio = false
 storage = true

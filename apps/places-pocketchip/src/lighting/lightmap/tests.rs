@@ -9,7 +9,6 @@
     clippy::cast_sign_loss,
     clippy::expect_used,
     clippy::float_cmp,
-    clippy::format_push_string,
     clippy::indexing_slicing,
     clippy::panic,
     clippy::unwrap_used
@@ -723,10 +722,12 @@ fn measure_demo_chart_statistics() {
         let edge = u64::from(config.page_edge);
         let budget = edge * edge * u64::try_from(config.max_pages).unwrap_or(1);
         if std::env::var("LIMINAL_DUMP_CHARTS").as_deref() == Ok("1") {
+            use std::fmt::Write as _;
+
             let mut dump = String::new();
             for patch in &patches {
                 let (w, h) = config.chart_texels(patch);
-                dump.push_str(&format!("{w} {h}\n"));
+                writeln!(dump, "{w} {h}").expect("String formatting");
             }
             let path = format!("target/agent-work/chart-sizes-{}.txt", profile.name());
             std::fs::write(&path, dump).expect("chart size dump");

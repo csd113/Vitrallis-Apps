@@ -2,7 +2,7 @@
 
 // Test code: unwrap/expect, indexing, loose casts and permissive arithmetic are idiomatic in tests;
 // the production lints stay enforced everywhere else in the crate.
-#![allow(clippy::expect_used, clippy::needless_collect, clippy::panic)]
+#![allow(clippy::expect_used, clippy::panic)]
 
 use super::*;
 use crate::level::LevelDef;
@@ -257,11 +257,10 @@ fn test_recess_rims_block_from_below_but_not_from_above() {
     let level = recessed_level(-1.2);
     let aabbs = level.collision_aabbs();
     // The recess's four walls.
-    let rims: Vec<&WallAabb> = aabbs
+    let has_rim = aabbs
         .iter()
-        .filter(|aabb| (aabb.min_y + 1.2).abs() < 1e-3 && aabb.max_y.abs() < 1e-3)
-        .collect();
-    assert!(!rims.is_empty(), "a deep recess has solid walls");
+        .any(|aabb| (aabb.min_y + 1.2).abs() < 1e-3 && aabb.max_y.abs() < 1e-3);
+    assert!(has_rim, "a deep recess has solid walls");
 
     // Standing on the recess floor and walking into the rim is stopped one
     // radius short of the boundary, exactly like an authored wall.
@@ -460,4 +459,73 @@ fn test_a_rim_blocks_cliffs_but_never_a_walkable_step() {
     let wall = WallAabb::with_y(2.0, 0.0, 0.0, 0.4, 0.75, 4.0);
     assert!(wall.intersects_player_y(0.4));
     assert!(!wall.intersects_player_y(0.75));
+}
+
+#[test]
+fn indexed_collision_matches_linear_checks_for_office_and_dense_props() {
+    use std::time::Instant;
+    for (scene, text, x_max, z_max) in [
+        (
+            "Office After Hours",
+            include_str!("../../assets/levels/office_after_hours.json"),
+            148_i16,
+            128_i16,
+        ),
+        (
+            "Dense prop stress",
+            include_str!("../../tests/fixtures/levels/prop_stress.json"),
+            128_i16,
+            128_i16,
+        ),
+    ] {
+        let setup = Instant::now();
+        let level = LevelDef::from_json(text).expect("valid probe scene");
+        let walls = level.collision_aabbs();
+        let index = CollisionIndex::new(&walls);
+        let setup_time = setup.elapsed();
+        assert!(index.cells.is_some());
+
+        let samples: Vec<_> = (-56_i16..x_max)
+            .flat_map(|x| {
+                (-56_i16..z_max).map(move |z| {
+                    Vec2::new(
+                        f32::from(x).mul_add(0.25, 0.037),
+                        f32::from(z).mul_add(0.25, 0.019),
+                    )
+                })
+            })
+            .collect();
+        let start = Instant::now();
+        let mut linear_checks = 0_usize;
+        let mut indexed_checks = 0_usize;
+        let expected: Vec<_> = samples
+            .iter()
+            .map(|&pos| {
+                resolve_linear(pos, PLAYER_RADIUS, 0.0, &walls, || {
+                    linear_checks = linear_checks.saturating_add(1);
+                })
+            })
+            .collect();
+        let linear_time = start.elapsed();
+        let start = Instant::now();
+        let actual: Vec<_> = samples
+            .iter()
+            .map(|&pos| {
+                index.resolve_counted(pos, 0.0, &walls, || {
+                    indexed_checks = indexed_checks.saturating_add(1);
+                })
+            })
+            .collect();
+        let indexed_time = start.elapsed();
+        assert_eq!(expected, actual, "{scene} must produce identical positions");
+        assert!(
+            indexed_checks < linear_checks / 3,
+            "{scene} tested {linear_checks} -> {indexed_checks}"
+        );
+        crate::logging::info(format!(
+            "{scene}: {} positions, {} walls, checks {linear_checks} -> {indexed_checks}; host setup {setup_time:?}, linear {linear_time:?}, indexed {indexed_time:?}",
+            samples.len(),
+            walls.len(),
+        ));
+    }
 }

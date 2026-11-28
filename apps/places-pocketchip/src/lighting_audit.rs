@@ -1394,11 +1394,13 @@ fn regression_wall_reveals_take_light_from_both_rooms() {
 ///
 /// `add_quad` emits `p0, p1, p2, p0, p2, p3`, so the quad corners are indices
 /// 0, 1, 2 and 5.
-#[allow(clippy::type_complexity, clippy::chunks_exact_to_as_chunks)]
+#[allow(clippy::type_complexity)]
 fn quads(vertices: &[crate::render::Vertex]) -> Vec<([(f32, f32); 4], [[f32; 4]; 4])> {
     assert_eq!(vertices.len() % 6, 0, "batches must be whole quads");
     vertices
-        .chunks_exact(6)
+        .as_chunks::<6>()
+        .0
+        .iter()
         .map(|quad| {
             let corner = |index: usize| (quad[index].pos[0], quad[index].pos[2]);
             let color = |index: usize| quad[index].color;

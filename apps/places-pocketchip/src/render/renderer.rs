@@ -1215,6 +1215,7 @@ pub struct Renderer {
     /// 16-bit indices. A small level needs one; a large one needs several.
     level_buffers: Vec<(glow::Buffer, glow::Buffer)>,
     ui_vbo: glow::Buffer,
+    ui_upload: crate::presentation::UploadCache<(u64, VertexLayout)>,
     /// Prop buffer pairs, split the same way as `level_buffers`.
     prop_buffers: Vec<(glow::Buffer, glow::Buffer)>,
     /// Cullable static ranges for the current level, one per (material, cell).
@@ -1373,19 +1374,8 @@ pub struct Renderer {
     fog: FogState,
 }
 
-/// Reports the GL implementation this process actually landed on.
-///
-/// Places draws through a GLES2 context and never queried it before: a driver
-/// that quietly handed back a software rasteriser looked identical to one that
-/// handed back the GPU, and the only visible difference was the frame rate.
-/// On a `PocketCHIP` the difference is the whole point of the port — a Lima/Mali
-/// context runs the game, a llvmpipe/swrast context cannot — so the identity is
-/// reported once at startup and a software renderer is called out loudly
-/// instead of leaving a player to wonder why the game crawls.
-///
-/// The strings come straight from the driver; nothing here is inferred from
-/// performance or from the environment.
-fn report_gl_identity(gl: &glow::Context) {
+/// Reports and verifies the implementation that actually owns the current context.
+fn report_gl_identity(gl: &glow::Context, video: &sdl2::VideoSubsystem) -> Result<(), String> {
     let (vendor, renderer, version, shading) = unsafe {
         (
             gl.get_parameter_string(glow::VENDOR),
@@ -1394,35 +1384,23 @@ fn report_gl_identity(gl: &glow::Context) {
             gl.get_parameter_string(glow::SHADING_LANGUAGE_VERSION),
         )
     };
-    crate::logging::info(format!("[gl] vendor: {vendor}"));
-    crate::logging::info(format!("[gl] renderer: {renderer}"));
-    crate::logging::info(format!("[gl] version: {version}"));
-    crate::logging::info(format!("[gl] glsl: {shading}"));
-
-    if let Some(name) = software_renderer_name(&renderer) {
+    let driver = video.current_video_driver();
+    crate::logging::info(format!(
+        "[gl] SDL video: {driver} | vendor: {vendor} | renderer: {renderer} | version: {version} | GLSL: {shading}"
+    ));
+    if crate::graphics_backend::POCKETCHIP_BUILD {
+        crate::graphics_backend::validate_pocketchip_context(driver, &renderer, &version)
+            .map_err(|reason| crate::graphics_backend::pocketchip_error(
+                &format!("{reason} (SDL: {driver}; GL_VENDOR: {vendor}; GL_RENDERER: {renderer}; GL_VERSION: {version})"),
+            ))?;
+    } else if let Some(name) =
+        crate::graphics_backend::software_renderer(&renderer.to_ascii_lowercase())
+    {
         crate::logging::warn(format!(
-            "[gl] `{name}` is a software rasteriser, not the Mali-400 GPU: Places will run \
-             at a small fraction of its hardware frame rate and GPU activity monitoring \
-             will be meaningless. Check that the Lima kernel driver is bound and that the \
-             X server drives the display node with modesetting."
+            "[gl] using software rasterizer `{name}`: {renderer}"
         ));
     }
-}
-
-/// Names of software rasterisers a Mesa context can silently fall back to.
-///
-/// Matched case-insensitively as substrings of the `GL_RENDERER` string: the
-/// stock names are `llvmpipe (LLVM 19.1.7, 128 bits)`, `softpipe`, `SWR` and
-/// `Mesa OffScreen`, and a distribution may decorate them.
-const SOFTWARE_RENDERER_NAMES: [&str; 4] = ["llvmpipe", "softpipe", "swrast", "swr"];
-
-/// Returns the software rasteriser name in `renderer`, if it names one.
-#[must_use]
-fn software_renderer_name(renderer: &str) -> Option<&'static str> {
-    let lowered = renderer.to_ascii_lowercase();
-    SOFTWARE_RENDERER_NAMES
-        .into_iter()
-        .find(|name| lowered.contains(name))
+    Ok(())
 }
 
 impl Renderer {
@@ -1437,24 +1415,11 @@ impl Renderer {
     ///
     /// Returns a message when the GL context is missing, the shader program does
     /// not link, or a texture, buffer or attribute lookup fails.
-    pub fn new(window: &sdl2::video::Window, video: &sdl2::VideoSubsystem) -> Result<Self, String> {
-        let gl_attr = video.gl_attr();
-        gl_attr.set_double_buffer(true);
-        gl_attr.set_depth_size(24);
-
-        gl_attr.set_context_profile(sdl2::video::GLProfile::GLES);
-        gl_attr.set_context_version(2, 0);
-
-        let gl_context = if let Ok(ctx) = window.gl_create_context() {
-            ctx
-        } else {
-            gl_attr.set_context_profile(sdl2::video::GLProfile::Compatibility);
-            gl_attr.set_context_version(2, 1);
-            window.gl_create_context()?
-        };
-
-        window.gl_make_current(&gl_context)?;
-
+    pub fn new(
+        window: &sdl2::video::Window,
+        video: &sdl2::VideoSubsystem,
+        gl_context: sdl2::video::GLContext,
+    ) -> Result<Self, String> {
         // Swap interval is configured by the caller *after* this returns: the
         // request must be issued while a context is current, and the caller owns
         // the user's VSync setting. Forcing VSync on here silently overrode it.
@@ -1465,7 +1430,7 @@ impl Renderer {
             })
         };
 
-        report_gl_identity(&gl);
+        report_gl_identity(&gl, video)?;
 
         let prop_catalog = crate::loader::PropCatalog::load_default();
         let white_sheet = load_white_sheet()?;
@@ -1508,6 +1473,7 @@ impl Renderer {
             translucent_scratch: Vec::new(),
             level_buffers: Vec::new(),
             ui_vbo: startup.ui_vbo,
+            ui_upload: crate::presentation::UploadCache::default(),
             ui_scratch: Vec::new(),
             vertex_layout: VertexLayout::Packed,
             indexing_enabled: true,
@@ -3822,7 +3788,7 @@ impl Renderer {
     /// Takes `&mut self` for the packed-vertex scratch buffer: UI geometry is
     /// produced once per frame as exact floats and converted here, so a single
     /// packed vertex layout (and one shader) serves both the scene and the HUD.
-    pub fn render_ui(&mut self, ui_vertices: &[Vertex]) {
+    pub fn render_ui(&mut self, ui_vertices: &[Vertex], revision: Option<u64>) {
         let drawable = self.drawable_size;
         if ui_vertices.is_empty() || drawable.is_empty() {
             return;
@@ -3856,7 +3822,7 @@ impl Renderer {
             self.gl
                 .viewport(viewport.x, viewport.y, viewport.width, viewport.height);
 
-            let ortho = glam::Mat4::orthographic_rh(
+            let ortho = glam::camera::rh::proj::directx::orthographic(
                 0.0,
                 dimension_f32(UI_REFERENCE_WIDTH),
                 dimension_f32(UI_REFERENCE_HEIGHT),
@@ -3903,30 +3869,34 @@ impl Renderer {
             self.gl.active_texture(glow::TEXTURE0);
 
             self.gl.bind_buffer(glow::ARRAY_BUFFER, Some(self.ui_vbo));
-            // The HUD is a few thousand vertices rebuilt every frame anyway, so
-            // converting it here keeps one vertex layout and one shader for both
-            // the scene and the UI.
-            let byte_slice = match self.vertex_layout {
-                VertexLayout::Packed => {
-                    self.ui_scratch.clear();
-                    self.ui_scratch
-                        .extend(ui_vertices.iter().map(PackedVertex::from));
-                    self.ui_packed_len = self.ui_scratch.len();
-                    std::slice::from_raw_parts(
-                        self.ui_scratch.as_ptr().cast::<u8>(),
-                        std::mem::size_of_val(self.ui_scratch.as_slice()),
-                    )
-                }
-                VertexLayout::Exact => {
-                    self.ui_packed_len = ui_vertices.len();
-                    std::slice::from_raw_parts(
-                        ui_vertices.as_ptr().cast::<u8>(),
-                        std::mem::size_of_val(ui_vertices),
-                    )
-                }
-            };
-            self.gl
-                .buffer_data_u8_slice(glow::ARRAY_BUFFER, byte_slice, glow::DYNAMIC_DRAW);
+            // The projection and draw are still installed every presented frame.
+            // Only upload again when the CPU geometry, layout, or overlay changed.
+            if self
+                .ui_upload
+                .should_upload(revision.map(|rev| (rev, self.vertex_layout)))
+            {
+                let byte_slice = match self.vertex_layout {
+                    VertexLayout::Packed => {
+                        self.ui_scratch.clear();
+                        self.ui_scratch
+                            .extend(ui_vertices.iter().map(PackedVertex::from));
+                        self.ui_packed_len = self.ui_scratch.len();
+                        std::slice::from_raw_parts(
+                            self.ui_scratch.as_ptr().cast::<u8>(),
+                            std::mem::size_of_val(self.ui_scratch.as_slice()),
+                        )
+                    }
+                    VertexLayout::Exact => {
+                        self.ui_packed_len = ui_vertices.len();
+                        std::slice::from_raw_parts(
+                            ui_vertices.as_ptr().cast::<u8>(),
+                            std::mem::size_of_val(ui_vertices),
+                        )
+                    }
+                };
+                self.gl
+                    .buffer_data_u8_slice(glow::ARRAY_BUFFER, byte_slice, glow::DYNAMIC_DRAW);
+            }
 
             self.set_vertex_attributes();
 
@@ -4037,6 +4007,11 @@ impl Renderer {
         }
         self.dynamic
             .update(delta_seconds, self.dynamic_lighting.as_ref())
+    }
+
+    #[must_use]
+    pub fn has_scene_animation(&self) -> bool {
+        !self.dynamic.is_empty() || self.material_animations.iter().any(Option::is_some)
     }
 
     /// Uploads one GPU mesh per distinct dynamic model.
@@ -4568,7 +4543,7 @@ fn scene_view_projection(
 ) -> (glam::Mat4, Frustum) {
     let aspect = drawable.aspect_ratio();
     let effective_fov = vertical_fov_for_aspect(fov_degrees, aspect);
-    let proj = glam::Mat4::perspective_rh_gl(
+    let proj = glam::camera::rh::proj::opengl::perspective(
         effective_fov.to_radians(),
         aspect,
         SCENE_NEAR_M,
@@ -4586,7 +4561,8 @@ fn scene_view_projection(
     // with no overflow or panic path; clippy cannot see that through the
     // operator impls, so the two operations below carry a documented allow.
     #[allow(clippy::arithmetic_side_effects)]
-    let view = glam::Mat4::look_at_rh(camera_pos, camera_pos + forward, glam::Vec3::Y);
+    let view =
+        glam::camera::rh::view::look_at_mat4(camera_pos, camera_pos + forward, glam::Vec3::Y);
     #[allow(clippy::arithmetic_side_effects)]
     let mvp = proj * view;
     let frustum = Frustum::from_view_projection(&mvp, crate::spatial::DepthRange::NegativeOneToOne);
