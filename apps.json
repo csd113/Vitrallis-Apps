@@ -381,7 +381,7 @@
     },
     {
       "id": "io.vitrallis.liminalrust",
-      "installable": false,
+      "installable": true,
       "name": "Places",
       "version": "0.12.0",
       "runtime": "rust",
@@ -393,11 +393,11 @@
         "audio": false,
         "storage": true
       },
-      "description": "A native exploration game for PocketCHIP. Explore Office After Hours, The House That Shrunk and Closing Time at the Pool, or build and import your own levels.",
-      "compatibility_notes": "Standalone PocketCHIP ARMv7 hard-float Linux with glibc 2.36+, SDL2 2.32+, Mali/Lima OpenGL ES 2.0 and X11. Managed install and update are disabled pending verification; older receipts may pin the prior publisher. See the app README for a standalone migration that preserves AppData.",
+      "description": "A native exploration game for PocketCHIP with three new levels and an offline level editor.",
+      "compatibility_notes": "Use on PocketCHIP ARMv7 hard-float Linux with glibc 2.36+, SDL2 2.32+, Mali/Lima OpenGL ES 2.0 and X11. Existing App Center receipts may pin the prior publisher. See the README for save-preserving standalone migration.",
       "source": {
         "repository": "csd113/Vitrallis-Apps",
-        "commit": "0a6247efd884cafcf003d900a656caffc439427d",
+        "commit": "273738a32e2eba690da2db2f2abca93706a8cd0c",
         "path": "apps/places-pocketchip"
       },
       "files": [
@@ -959,7 +959,7 @@
         {
           "path": "bin/armv7-unknown-linux-gnueabihf/app",
           "size": 2069700,
-          "sha256": "f41b8cf5ada8b8e930a6fbeb854ac953f14178567ce9649dbf2ae1edc87aeb86"
+          "sha256": "682c10c761e83d7a070558ece46d6e9cbdf29047d916b3ef1d683753e692b614"
         },
         {
           "path": "build.rs",
@@ -1453,8 +1453,8 @@
         },
         {
           "path": "src/ui/level_tools.rs",
-          "size": 8948,
-          "sha256": "fc9568df008dff0f4edc0bc8bf7316d85a8ee5204d34a61a61818cd3d10bf159"
+          "size": 9444,
+          "sha256": "d8e0ea03bdf041068ec188b6ef0e52dfe6d3b1eb93aba39f4011514dafe9302a"
         },
         {
           "path": "tools/assets/validate.py",

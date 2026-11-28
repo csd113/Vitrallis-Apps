@@ -10,7 +10,7 @@ and place new records in the newest date section. See the
 
 ## 2026-11-27
 
-- Updated `io.vitrallis.liminalrust` `0.12.0`: Add three PocketCHIP levels, an offline editor and local import, enforce accelerated GLES2, and ship a standalone package from Vitrallis-Apps. Managed installation and source migration remain disabled pending verification. [App release notes](apps/places-pocketchip/CHANGELOG.md).
+- Updated `io.vitrallis.liminalrust` `0.12.0`: Add three PocketCHIP levels, an offline editor and local import, enforce accelerated GLES2, and ship a standalone package from Vitrallis-Apps. Enable a fresh App Center install from Vitrallis-Apps. Older source-pinned installations use the standalone migration unless App Center offers a supported update. [App release notes](apps/places-pocketchip/CHANGELOG.md).
 
 ## 2026-10-03
 

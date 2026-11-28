@@ -56,7 +56,8 @@ manifest v1**. Runtime requirements and device verification vary by app; see
 | [Sketch](apps/sketch/README.md) | Draw with touch or keys, undo strokes, and save lossless PNG sketches. |
 
 App Center offers Install or Update for eligible entries in `apps.json`.
-Places for PocketCHIP is sourced from this repository. For standalone packages
+Places for PocketCHIP is sourced from this repository. For a fresh install,
+choose **Refresh → Places → Install** in App Center. For standalone packages
 and older Places receipts, see the [Places install guide](apps/places-pocketchip/README.md#install-and-update). The
 [October 3 device audit](docs/verification/apps-hardware-2026-10-03/README.md)
 records managed installation and lifecycle results, source repairs and remaining
