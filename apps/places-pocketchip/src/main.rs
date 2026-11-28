@@ -31,6 +31,7 @@ pub mod logging;
 pub mod materials;
 pub mod perf;
 mod persistence;
+mod presentation;
 pub mod props;
 pub mod quality;
 pub mod render;
@@ -60,6 +61,7 @@ use input::{InputHandler, MenuNavEvent, keycode_to_str};
 use lan_import::{ImportEvent, ImportSession};
 use level::WalkableFloor;
 use perf::PerfOverlay;
+use presentation::{FrameKey, PresentMode, PresentSchedule};
 use render::{DrawableSize, Renderer, Vertex};
 use settings::{Settings, WindowMode};
 use ui::{SettingsAction, SettingsPage, UiGeometryCache, UiState, activate_settings_item};
@@ -612,12 +614,7 @@ fn apply_spawn_override(
     };
     *spawn_pos = Vec3::new(x, eye_y, z);
     *spawn_yaw = yaw.to_radians();
-    game.reset_level(
-        *spawn_pos,
-        *spawn_yaw,
-        game.walls.clone(),
-        game.floor.clone(),
-    );
+    game.reset_player_pose(*spawn_pos, *spawn_yaw);
 }
 
 /// Boots straight into the level named by `LIMINAL_LEVEL`.
@@ -782,6 +779,7 @@ struct FrameLoop<'a> {
     last_logged_window: (u32, u32, u32, u32),
     finish_banner: Vec<Vertex>,
     import_session: Option<ImportSession>,
+    presentation: PresentSchedule,
 }
 
 impl FrameLoop<'_> {
@@ -823,7 +821,46 @@ impl FrameLoop<'_> {
         self.renderer.update_dynamic(self.game.delta_seconds());
         let frame_update_done = Instant::now();
 
-        self.render_and_present(frame_begin, frame_update_done);
+        if !self.game.is_running() {
+            return;
+        }
+        self.ui_cache.get(
+            self.game.app_state(),
+            self.ui_state,
+            self.settings,
+            self.display_status,
+            APP_VERSION,
+        );
+        let drawable = self.window.drawable_size();
+        let mode = if self.window.is_minimized()
+            || drawable.0 == 0
+            || drawable.1 == 0
+            || self.window.window_flags() & sdl2::sys::SDL_WindowFlags::SDL_WINDOW_HIDDEN as u32
+                != 0
+        {
+            PresentMode::Hidden
+        } else if self.game.app_state() == AppState::Playing
+            || self.renderer.has_scene_animation()
+            || self.perf_overlay.is_visible()
+            || self.bench.enabled()
+            || self.capture_path.is_some()
+            || self.state_log.is_some()
+        {
+            PresentMode::Continuous
+        } else {
+            PresentMode::Static
+        };
+        let key = FrameKey {
+            drawable,
+            ui_revision: self.ui_cache.revision(),
+        };
+        if self.presentation.should_present(mode, key) {
+            self.render_and_present(frame_begin, frame_update_done, drawable);
+        } else if let Some(event) = self.event_pump.wait_event_timeout(35) {
+            // Quiet menus sleep on the event queue, not the VSync clock.
+            // The timeout also lets the LAN worker's progress reach the UI.
+            self.handle_event(&event);
+        }
     }
 
     /// Applies the subsystem updates a settings change owes.
@@ -1015,6 +1052,16 @@ impl FrameLoop<'_> {
         if let Event::Quit { .. } = event {
             self.game.stop();
             return false;
+        }
+
+        if let Event::Window { win_event, .. } = event {
+            self.presentation.invalidate();
+            if matches!(
+                win_event,
+                sdl2::event::WindowEvent::FocusLost | sdl2::event::WindowEvent::Minimized
+            ) {
+                self.input_handler.clear_gameplay_inputs();
+            }
         }
 
         if self.import_session.is_some()
@@ -1459,21 +1506,14 @@ impl FrameLoop<'_> {
     }
 
     /// Draws the frame, handles the one-shot capture, presents and records it.
-    fn render_and_present(&mut self, frame_begin: Instant, frame_update_done: Instant) {
-        // Use the physical drawable size, not the logical window size, so HiDPI
-        // (Retina) backing scale and monitor changes are handled automatically.
-        let (drawable_width, drawable_height) = self.window.drawable_size();
-        let drawable = DrawableSize::new(drawable_width, drawable_height);
-
-        // Minimized/hidden windows report a zero-sized drawable. Skip rendering to
-        // avoid invalid GL state and keep timing fresh so restoring does not jump.
-        if drawable.is_empty() {
-            self.game.reset_timing();
-            std::thread::sleep(std::time::Duration::from_millis(16));
-            return;
-        }
-
-        self.renderer.set_drawable_size(drawable);
+    fn render_and_present(
+        &mut self,
+        frame_begin: Instant,
+        frame_update_done: Instant,
+        size: (u32, u32),
+    ) {
+        self.renderer
+            .set_drawable_size(DrawableSize::new(size.0, size.1));
 
         // Render scene
         let (cam_pos, cam_yaw, cam_pitch) = match self.game.app_state() {
@@ -1517,13 +1557,7 @@ impl FrameLoop<'_> {
         // Menu/settings UI geometry is cached and only rebuilt when its inputs
         // change. The (debug) performance overlay is appended on demand.
         let show_finish = self.at_level_finish();
-        let ui_vertices = self.ui_cache.get(
-            self.game.app_state(),
-            self.ui_state,
-            self.settings,
-            self.display_status,
-            APP_VERSION,
-        );
+        let ui_vertices = self.ui_cache.vertices();
         if skip_render {
             // `LIMINAL_BENCH_NORENDER=1`: measure the presentation path alone.
         } else if self.perf_overlay.is_visible() || show_finish {
@@ -1536,9 +1570,10 @@ impl FrameLoop<'_> {
             if show_finish {
                 self.ui_scratch.extend_from_slice(&self.finish_banner);
             }
-            self.renderer.render_ui(self.ui_scratch);
+            self.renderer.render_ui(self.ui_scratch, None);
         } else {
-            self.renderer.render_ui(ui_vertices);
+            self.renderer
+                .render_ui(ui_vertices, Some(self.ui_cache.revision()));
         }
         // `LIMINAL_BENCH_FINISH=1`: force the GL pipeline to drain before the
         // swap timing point, so `render_ms` is renderer completion time rather
@@ -1729,6 +1764,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         last_logged_window: (0, 0, 0, 0),
         finish_banner: ui::finish_banner(),
         import_session: None,
+        presentation: PresentSchedule::default(),
     };
     frame_loop.run();
 

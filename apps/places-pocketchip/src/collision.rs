@@ -1,4 +1,8 @@
+use std::collections::HashMap;
+
 use glam::Vec2;
+
+use crate::spatial::{CellGrid, CellKey};
 
 pub const PLAYER_RADIUS: f32 = 0.30;
 pub const PLAYER_HEIGHT: f32 = 1.8;
@@ -126,59 +130,164 @@ impl WallAabb {
 /// are considered, which is what keeps collision on an elevated floor working
 /// exactly like collision on the global floor.
 #[must_use]
-pub fn resolve_player_collision(
+pub fn resolve_player_collision(pos: Vec2, radius: f32, foot_y: f32, walls: &[WallAabb]) -> Vec2 {
+    resolve_linear(pos, radius, foot_y, walls, || {})
+}
+
+fn resolve_linear(
     mut pos: Vec2,
     radius: f32,
     foot_y: f32,
     walls: &[WallAabb],
+    mut visit: impl FnMut(),
 ) -> Vec2 {
     for _ in 0..4 {
         let mut collided = false;
         for wall in walls {
-            if !wall.intersects_player_y(foot_y) {
-                continue;
-            }
-            let closest_x = pos.x.clamp(wall.min_x, wall.max_x);
-            let closest_z = pos.y.clamp(wall.min_z, wall.max_z);
-            // Component-wise subtraction rather than the glam operator: the
-            // scalar operations cannot overflow and are exactly what the
-            // operator would do.
-            let diff = Vec2::new(pos.x - closest_x, pos.y - closest_z);
-            let dist_sq = diff.length_squared();
-
-            if dist_sq < radius * radius {
-                collided = true;
-                if dist_sq > 1e-6 {
-                    let dist = dist_sq.sqrt();
-                    let normal = Vec2::new(diff.x / dist, diff.y / dist);
-                    let penetration = radius - dist;
-                    pos.x = normal.x.mul_add(penetration, pos.x);
-                    pos.y = normal.y.mul_add(penetration, pos.y);
-                } else {
-                    // Center is inside or exactly on the bounding box boundary.
-                    let d_left = (pos.x - wall.min_x).abs();
-                    let d_right = (wall.max_x - pos.x).abs();
-                    let d_near = (pos.y - wall.min_z).abs();
-                    let d_far = (wall.max_z - pos.y).abs();
-
-                    let min_d = d_left.min(d_right).min(d_near).min(d_far);
-                    if (min_d - d_left).abs() < 1e-5 {
-                        pos.x = wall.min_x - radius;
-                    } else if (min_d - d_right).abs() < 1e-5 {
-                        pos.x = wall.max_x + radius;
-                    } else if (min_d - d_near).abs() < 1e-5 {
-                        pos.y = wall.min_z - radius;
-                    } else {
-                        pos.y = wall.max_z + radius;
-                    }
-                }
-            }
+            visit();
+            collided |= separate_wall(&mut pos, radius, foot_y, wall);
         }
         if !collided {
             break;
         }
     }
     pos
+}
+
+#[inline]
+fn separate_wall(pos: &mut Vec2, radius: f32, foot_y: f32, wall: &WallAabb) -> bool {
+    if !wall.intersects_player_y(foot_y) {
+        return false;
+    }
+    let closest_x = pos.x.clamp(wall.min_x, wall.max_x);
+    let closest_z = pos.y.clamp(wall.min_z, wall.max_z);
+    let diff = Vec2::new(pos.x - closest_x, pos.y - closest_z);
+    let dist_sq = diff.length_squared();
+    if dist_sq.partial_cmp(&(radius * radius)) != Some(std::cmp::Ordering::Less) {
+        return false;
+    }
+    if dist_sq > 1e-6 {
+        let dist = dist_sq.sqrt();
+        let normal = Vec2::new(diff.x / dist, diff.y / dist);
+        let penetration = radius - dist;
+        pos.x = normal.x.mul_add(penetration, pos.x);
+        pos.y = normal.y.mul_add(penetration, pos.y);
+    } else {
+        // Inside a thin solid or exactly on its boundary. Preserve the
+        // historical side/tie ordering when choosing the escape direction.
+        let d_left = (pos.x - wall.min_x).abs();
+        let d_right = (wall.max_x - pos.x).abs();
+        let d_near = (pos.y - wall.min_z).abs();
+        let d_far = (wall.max_z - pos.y).abs();
+        let min_d = d_left.min(d_right).min(d_near).min(d_far);
+        if (min_d - d_left).abs() < 1e-5 {
+            pos.x = wall.min_x - radius;
+        } else if (min_d - d_right).abs() < 1e-5 {
+            pos.x = wall.max_x + radius;
+        } else if (min_d - d_near).abs() < 1e-5 {
+            pos.y = wall.min_z - radius;
+        } else {
+            pos.y = wall.max_z + radius;
+        }
+    }
+    true
+}
+
+/// Expanded 4 m cells hold wall indices in original order. Built only on a
+/// level change, with a bounded memory budget and a linear small-map fallback.
+pub struct CollisionIndex {
+    grid: CellGrid,
+    cells: Option<HashMap<CellKey, Vec<usize>>>,
+}
+
+const MAX_CELL_WALL_REFS: usize = 32_768;
+
+impl CollisionIndex {
+    #[must_use]
+    pub fn new(walls: &[WallAabb]) -> Self {
+        // Collision cells are independent of the renderer's draw-batch minimum.
+        let grid = CellGrid { x: 4.0, z: 4.0 };
+        Self {
+            grid,
+            cells: Self::build_cells(grid, walls),
+        }
+    }
+
+    fn build_cells(grid: CellGrid, walls: &[WallAabb]) -> Option<HashMap<CellKey, Vec<usize>>> {
+        if walls.len() < 24 {
+            return None;
+        }
+        let mut cells: HashMap<CellKey, Vec<usize>> = HashMap::new();
+        let mut count = 0usize;
+        for (index, wall) in walls.iter().enumerate() {
+            let low = grid.cell_of([wall.min_x - PLAYER_RADIUS, 0.0, wall.min_z - PLAYER_RADIUS]);
+            let high = grid.cell_of([wall.max_x + PLAYER_RADIUS, 0.0, wall.max_z + PLAYER_RADIUS]);
+            let width = usize::try_from(high.x.checked_sub(low.x)?.checked_add(1)?).ok()?;
+            let depth = usize::try_from(high.z.checked_sub(low.z)?.checked_add(1)?).ok()?;
+            count = count.checked_add(width.checked_mul(depth)?)?;
+            if count > MAX_CELL_WALL_REFS {
+                return None;
+            }
+            for x in low.x..=high.x {
+                for z in low.z..=high.z {
+                    cells.entry(CellKey { x, z }).or_default().push(index);
+                }
+            }
+        }
+        Some(cells)
+    }
+
+    fn cell(&self, point: Vec2) -> CellKey {
+        self.grid.cell_of([point.x, 0.0, point.y])
+    }
+
+    #[must_use]
+    pub fn resolve(&self, pos: Vec2, foot_y: f32, walls: &[WallAabb]) -> Vec2 {
+        self.resolve_counted(pos, foot_y, walls, || {})
+    }
+
+    fn resolve_counted(
+        &self,
+        mut pos: Vec2,
+        foot_y: f32,
+        walls: &[WallAabb],
+        mut visit: impl FnMut(),
+    ) -> Vec2 {
+        let Some(cells) = &self.cells else {
+            return resolve_linear(pos, PLAYER_RADIUS, foot_y, walls, visit);
+        };
+        for _ in 0..4 {
+            let mut collided = false;
+            let mut next = 0;
+            'requery: loop {
+                let cell = self.cell(pos);
+                let Some(indices) = cells.get(&cell) else {
+                    break;
+                };
+                let start = indices.partition_point(|index| *index < next);
+                for &index in indices.iter().skip(start) {
+                    let Some(wall) = walls.get(index) else {
+                        continue;
+                    };
+                    visit();
+                    if separate_wall(&mut pos, PLAYER_RADIUS, foot_y, wall) {
+                        collided = true;
+                        // A push can change the player cell midway through a pass.
+                        // Resume at the next original index, not the beginning.
+                        if self.cell(pos) != cell {
+                            next = index.saturating_add(1);
+                            continue 'requery;
+                        }
+                    }
+                }
+                break;
+            }
+            if !collided {
+                break;
+            }
+        }
+        pos
+    }
 }
 
 #[cfg(test)]

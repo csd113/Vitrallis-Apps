@@ -6459,3 +6459,50 @@ fn new_shipped_levels_stay_inside_handheld_lightmap_pages() {
         );
     }
 }
+
+#[test]
+fn equivalent_ui_route_avoids_repacking_and_preserves_draws() {
+    use crate::{
+        display::DisplayStatus,
+        game::AppState,
+        presentation::UploadCache,
+        settings::Settings,
+        ui::{UiGeometryCache, UiState},
+    };
+    let mut cpu = UiGeometryCache::new();
+    let mut gpu = UploadCache::default();
+    let mut menu = UiState::new();
+    let settings = Settings::default();
+    let display = DisplayStatus::default();
+    let mut previous_uploads = 0_usize;
+    let mut cached_uploads = 0_usize;
+    let mut previous_bytes = 0_usize;
+    let mut cached_bytes = 0_usize;
+    let packing = VertexLayout::Packed;
+    let stride = usize::try_from(packing.stride()).unwrap_or_default();
+    for (state, selected, frames) in [
+        (AppState::MainMenu, 0, 120),
+        (AppState::MainMenu, 1, 30),
+        (AppState::Paused, 1, 60),
+        (AppState::Paused, 0, 30),
+    ] {
+        menu.main_menu_idx = selected;
+        menu.pause_menu_idx = selected;
+        for _ in 0..frames {
+            cpu.get(state, &menu, &settings, &display, "0.12.0");
+            let bytes = cpu.vertices().len().saturating_mul(stride);
+            assert!(bytes > 0);
+            previous_uploads = previous_uploads.saturating_add(1);
+            previous_bytes = previous_bytes.saturating_add(bytes);
+            if gpu.should_upload(Some((cpu.revision(), packing))) {
+                cached_uploads = cached_uploads.saturating_add(1);
+                cached_bytes = cached_bytes.saturating_add(bytes);
+            }
+        }
+    }
+    assert_eq!((previous_uploads, cached_uploads), (240, 4));
+    assert!(cached_bytes < previous_bytes / 30);
+    crate::logging::info(format!(
+        "Equivalent CPU UI route: 240 draws, uploads {previous_uploads} -> {cached_uploads}, bytes {previous_bytes} -> {cached_bytes}"
+    ));
+}

@@ -227,6 +227,7 @@ fn ui_signature(
 pub struct UiGeometryCache {
     vertices: Vec<Vertex>,
     signature: u64,
+    revision: u64,
     initialized: bool,
 }
 
@@ -234,6 +235,16 @@ impl UiGeometryCache {
     #[must_use]
     pub fn new() -> Self {
         Self::default()
+    }
+
+    #[must_use]
+    pub const fn revision(&self) -> u64 {
+        self.revision
+    }
+
+    #[must_use]
+    pub fn vertices(&self) -> &[Vertex] {
+        &self.vertices
     }
 
     /// Returns the UI vertices for the current state, rebuilding only when a
@@ -250,6 +261,7 @@ impl UiGeometryCache {
         if !self.initialized || signature != self.signature {
             self.vertices = build_ui_geometry(app_state, ui_state, settings, display, version);
             self.signature = signature;
+            self.revision = self.revision.wrapping_add(1);
             self.initialized = true;
         }
         &self.vertices

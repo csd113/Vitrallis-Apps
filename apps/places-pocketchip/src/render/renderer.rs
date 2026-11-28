@@ -1215,6 +1215,7 @@ pub struct Renderer {
     /// 16-bit indices. A small level needs one; a large one needs several.
     level_buffers: Vec<(glow::Buffer, glow::Buffer)>,
     ui_vbo: glow::Buffer,
+    ui_upload: crate::presentation::UploadCache<(u64, VertexLayout)>,
     /// Prop buffer pairs, split the same way as `level_buffers`.
     prop_buffers: Vec<(glow::Buffer, glow::Buffer)>,
     /// Cullable static ranges for the current level, one per (material, cell).
@@ -1472,6 +1473,7 @@ impl Renderer {
             translucent_scratch: Vec::new(),
             level_buffers: Vec::new(),
             ui_vbo: startup.ui_vbo,
+            ui_upload: crate::presentation::UploadCache::default(),
             ui_scratch: Vec::new(),
             vertex_layout: VertexLayout::Packed,
             indexing_enabled: true,
@@ -3786,7 +3788,7 @@ impl Renderer {
     /// Takes `&mut self` for the packed-vertex scratch buffer: UI geometry is
     /// produced once per frame as exact floats and converted here, so a single
     /// packed vertex layout (and one shader) serves both the scene and the HUD.
-    pub fn render_ui(&mut self, ui_vertices: &[Vertex]) {
+    pub fn render_ui(&mut self, ui_vertices: &[Vertex], revision: Option<u64>) {
         let drawable = self.drawable_size;
         if ui_vertices.is_empty() || drawable.is_empty() {
             return;
@@ -3867,30 +3869,34 @@ impl Renderer {
             self.gl.active_texture(glow::TEXTURE0);
 
             self.gl.bind_buffer(glow::ARRAY_BUFFER, Some(self.ui_vbo));
-            // The HUD is a few thousand vertices rebuilt every frame anyway, so
-            // converting it here keeps one vertex layout and one shader for both
-            // the scene and the UI.
-            let byte_slice = match self.vertex_layout {
-                VertexLayout::Packed => {
-                    self.ui_scratch.clear();
-                    self.ui_scratch
-                        .extend(ui_vertices.iter().map(PackedVertex::from));
-                    self.ui_packed_len = self.ui_scratch.len();
-                    std::slice::from_raw_parts(
-                        self.ui_scratch.as_ptr().cast::<u8>(),
-                        std::mem::size_of_val(self.ui_scratch.as_slice()),
-                    )
-                }
-                VertexLayout::Exact => {
-                    self.ui_packed_len = ui_vertices.len();
-                    std::slice::from_raw_parts(
-                        ui_vertices.as_ptr().cast::<u8>(),
-                        std::mem::size_of_val(ui_vertices),
-                    )
-                }
-            };
-            self.gl
-                .buffer_data_u8_slice(glow::ARRAY_BUFFER, byte_slice, glow::DYNAMIC_DRAW);
+            // The projection and draw are still installed every presented frame.
+            // Only upload again when the CPU geometry, layout, or overlay changed.
+            if self
+                .ui_upload
+                .should_upload(revision.map(|rev| (rev, self.vertex_layout)))
+            {
+                let byte_slice = match self.vertex_layout {
+                    VertexLayout::Packed => {
+                        self.ui_scratch.clear();
+                        self.ui_scratch
+                            .extend(ui_vertices.iter().map(PackedVertex::from));
+                        self.ui_packed_len = self.ui_scratch.len();
+                        std::slice::from_raw_parts(
+                            self.ui_scratch.as_ptr().cast::<u8>(),
+                            std::mem::size_of_val(self.ui_scratch.as_slice()),
+                        )
+                    }
+                    VertexLayout::Exact => {
+                        self.ui_packed_len = ui_vertices.len();
+                        std::slice::from_raw_parts(
+                            ui_vertices.as_ptr().cast::<u8>(),
+                            std::mem::size_of_val(ui_vertices),
+                        )
+                    }
+                };
+                self.gl
+                    .buffer_data_u8_slice(glow::ARRAY_BUFFER, byte_slice, glow::DYNAMIC_DRAW);
+            }
 
             self.set_vertex_attributes();
 
@@ -4001,6 +4007,11 @@ impl Renderer {
         }
         self.dynamic
             .update(delta_seconds, self.dynamic_lighting.as_ref())
+    }
+
+    #[must_use]
+    pub fn has_scene_animation(&self) -> bool {
+        !self.dynamic.is_empty() || self.material_animations.iter().any(Option::is_some)
     }
 
     /// Uploads one GPU mesh per distinct dynamic model.

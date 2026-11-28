@@ -11,12 +11,14 @@
 
 ### Level tools
 
-- Open Build Level for the browser editor, or export a level offline with the included HTML editor.
+- Open Build Level for the offline editor, with a phone-friendly plan, keyboard and touch tools, browser draft recovery, and clear JSON checks.
 - Open Import Level to pair with a phone or computer on your local network. The temporary upload closes after one valid level, cancellation or timeout.
 - Read release notes offline in What's New. Use W and S to scroll and Escape to go back.
 
 ### PocketCHIP runtime
 
+- Stop presenting unchanged static menus and hidden windows. Active play and live animations keep their frame pacing.
+- Keep unchanged menu vertices in the graphics buffer and narrow collision checks to nearby walls without changing movement.
 - Build with Rust 1.100.1, updated compatible dependencies, and strict app-local performance linting.
 - Use an accelerated X11 OpenGL ES 2.0-compatible Mali/Lima context on PocketCHIP, and report a clear error if SDL or the driver cannot provide it.
 
