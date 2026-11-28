@@ -381,7 +381,7 @@
     },
     {
       "id": "io.vitrallis.liminalrust",
-      "installable": true,
+      "installable": false,
       "name": "Places",
       "version": "0.11.2",
       "runtime": "rust",
@@ -394,10 +394,10 @@
         "storage": true
       },
       "description": "A native first-person exploration game through an office, empty pool and unfinished interior on PocketCHIP.",
-      "compatibility_notes": "Requires PocketCHIP ARMv7 hard-float Linux, glibc 2.36+, SDL2 2.32+, Mali/Lima OpenGL ES 2.0 and X11. Trust csd113/Places in Details. October 3 managed removal/reinstall, movement, pause, Home/resume and offline exit passed while settings/cache were preserved. Injected-fault Repair remains unverified.",
+      "compatibility_notes": "PocketCHIP ARMv7 hard-float Linux, glibc 2.36+, SDL2 2.32+, Mali/Lima OpenGL ES 2.0 and X11. This byte-identical Vitrallis-Apps snapshot supports source validation only. Existing receipts may prevent a publisher change.",
       "source": {
-        "repository": "csd113/Places",
-        "commit": "368dd1f0c45ca81a0e7f29041eb4bbfe33846b70",
+        "repository": "csd113/Vitrallis-Apps",
+        "commit": "819c35050b2475338af945e6c008914fec721848",
         "path": "apps/places-pocketchip"
       },
       "files": [
